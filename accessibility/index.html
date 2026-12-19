@@ -13,12 +13,14 @@
 <style>
 body{margin:0;background:#F7F7F4}
 a{color:#1D4ED8}a:hover{color:#1E3A8A}
-a:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px;border-radius:6px}
+a:focus-visible,button:focus-visible,[role=region]:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px;border-radius:6px}
 .skip{position:absolute;left:16px;top:-60px;background:#14181F;color:#fff;padding:12px 16px;border-radius:8px;z-index:5}
 .skip:focus{top:16px;color:#fff}
 .t{border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #D6D6CF;border-radius:12px}
 .t th,.t td{border-bottom:1px solid #E4E4DE;padding:14px 16px;text-align:left;vertical-align:top}
 .t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+input:focus-visible,textarea:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+button:focus-visible{outline-color:#93C5FD}
 </style>
 </head>
 <body>
@@ -51,7 +53,7 @@ a:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px;border-radius:6px}
 </div>
 </div>
 <div style="flex: 1 1 300px; max-width: 360px">
-<img src="ben.jpg" alt="Ben Waldee" width="683" height="682" style="width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px; display: block">
+<img src="ben.jpg" alt="Ben Waldee" width="640" height="640" style="width: 100%; max-width: 300px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto">
 </div>
 </section>
 
@@ -103,7 +105,7 @@ a:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px;border-radius:6px}
 <section aria-labelledby="sample" style="max-width: 1100px; margin: 0 auto; padding: 64px 24px; display: flex; flex-direction: column; gap: 20px">
 <h2 id="sample" style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700">What the free check looks like</h2>
 <p style="margin: 0; color: #374151; max-width: 720px">A sample from a made-up restaurant site. Yours lists every issue I find, where it is, and what it takes to fix.</p>
-<div style="overflow-x: auto; background: #FFFFFF; border-radius: 12px">
+<div role="region" aria-label="Sample report" tabindex="0" style="overflow-x: auto; background: #FFFFFF; border-radius: 12px">
 <table class="t" style="width: 100%; min-width: 720px; font-size: 16px">
 <thead>
 <tr>
@@ -160,17 +162,26 @@ a:focus-visible{outline:3px solid #1D4ED8;outline-offset:3px;border-radius:6px}
 <div style="max-width: 1100px; margin: 0 auto; padding: 64px 24px; display: flex; flex-direction: column; gap: 20px">
 <h2 id="contact-h" style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700">Get a free check</h2>
 <p style="margin: 0; font-size: 19px; color: #D1D5DB; max-width: 640px">Send me your website address. I'll get back to you with the list of what I find, usually within a few days.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
-<a href="mailto:b1.waldee@gmail.com?subject=Free%20website%20check" style="background: #FFFFFF; color: #14181F; text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 10px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Email b1.waldee@gmail.com</a>
-<a href="sms:+15188172564" style="border: 1.5px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 10px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Text 518-817-2564</a>
-</div>
+<form action="https://formsubmit.co/b1.waldee@gmail.com" method="POST" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px 24px; max-width: 760px; margin-top: 8px">
+<input type="hidden" name="_subject" value="New free website check request">
+<input type="hidden" name="_next" value="https://benwaldee.github.io/accessibility/thanks.html">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
+<div style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 16px; color: #F3F4F6">Your name<input type="text" name="name" required autocomplete="name" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #9CA3AF; background: #FFFFFF; color: #14181F; font: inherit; font-size: 17px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 16px; color: #F3F4F6">Email<input type="email" name="email" required autocomplete="email" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #9CA3AF; background: #FFFFFF; color: #14181F; font: inherit; font-size: 17px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 16px; color: #F3F4F6"><span>Business name <span style="font-weight: 400; color: #D1D5DB">(optional)</span></span><input type="text" name="business" autocomplete="organization" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #9CA3AF; background: #FFFFFF; color: #14181F; font: inherit; font-size: 17px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 16px; color: #F3F4F6">Website address<input type="text" name="website" required inputmode="url" autocomplete="url" placeholder="yourbusiness.com" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #9CA3AF; background: #FFFFFF; color: #14181F; font: inherit; font-size: 17px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 16px; color: #F3F4F6; grid-column: 1 / -1"><span>Anything I should know? <span style="font-weight: 400; color: #D1D5DB">(optional)</span></span><textarea name="message" rows="4" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #9CA3AF; background: #FFFFFF; color: #14181F; font: inherit; font-size: 17px; resize: vertical"></textarea></label>
+<div style="grid-column: 1 / -1"><button type="submit" style="background: #FFFFFF; color: #14181F; border: 0; font: inherit; font-weight: 700; font-size: 17px; padding: 14px 26px; border-radius: 10px; min-height: 48px; cursor: pointer">Send it over</button></div>
+</form>
 </div>
 </section>
 </main>
 
 <footer style="max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; font-size: 14px; color: #4B5563; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between">
 <span>Ben Waldee · Armament LLC · Peoria, IL</span>
-<span><a href="mailto:b1.waldee@gmail.com" style="color: #4B5563">b1.waldee@gmail.com</a> · <a href="tel:+15188172564" style="color: #4B5563">518-817-2564</a></span>
+
 </footer>
 </div>
 </body>
