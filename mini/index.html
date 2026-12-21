@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mini">
+<title>Mini Crossword</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="icon-btn" id="btn-menu" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="brand">
+      <div class="title">The Mini</div>
+      <div class="sub" id="puz-meta">Loading…</div>
+    </div>
+    <button class="icon-btn" id="btn-stats" aria-label="Stats">
+      <svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="7" width="3.5" height="13" rx="1"/><rect x="16.5" y="3" width="3.5" height="17" rx="1"/></svg>
+    </button>
+  </header>
+
+  <div class="toolbar">
+    <button class="timer" id="timer" aria-label="Pause">
+      <span id="timer-text">0:00</span>
+      <svg viewBox="0 0 24 24" width="14" height="14" id="pause-ico"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <div class="tools">
+      <div class="menu-wrap">
+        <button class="tool" data-menu="clear">Clear</button>
+        <div class="dropdown" id="menu-clear">
+          <button data-act="clear-word">Word</button>
+          <button data-act="clear-puzzle">Puzzle</button>
+          <button data-act="clear-reset">Puzzle &amp; Timer</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="tool" data-menu="reveal">Reveal</button>
+        <div class="dropdown" id="menu-reveal">
+          <button data-act="reveal-square">Square</button>
+          <button data-act="reveal-word">Word</button>
+          <button data-act="reveal-puzzle">Puzzle</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="tool" data-menu="check">Check</button>
+        <div class="dropdown" id="menu-check">
+          <button data-act="autocheck" id="ac-toggle">Autocheck</button>
+          <button data-act="check-square">Square</button>
+          <button data-act="check-word">Word</button>
+          <button data-act="check-puzzle">Puzzle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="play">
+    <div class="board-col">
+      <div class="board-wrap"><div id="board" class="board"></div>
+        <div id="paused" class="paused hidden">
+          <div class="paused-card">
+            <div class="paused-title">Your puzzle is paused.</div>
+            <div class="paused-sub">Ready to get back to it?</div>
+            <button class="pill dark" id="btn-resume">Resume</button>
+          </div>
+        </div>
+      </div>
+      <div class="cluebar" id="cluebar">
+        <button class="arrow" id="prev-clue" aria-label="Previous clue">‹</button>
+        <div class="cluebar-text"><span id="cb-num"></span><span id="cb-text"></span></div>
+        <button class="arrow" id="next-clue" aria-label="Next clue">›</button>
+      </div>
+    </div>
+    <aside class="lists">
+      <section><h3>Across</h3><ol id="list-across"></ol></section>
+      <section><h3>Down</h3><ol id="list-down"></ol></section>
+    </aside>
+  </main>
+
+  <div class="keyboard" id="keyboard"></div>
+</div>
+
+<!-- Drawer -->
+<div class="scrim hidden" id="scrim"></div>
+<nav class="drawer" id="drawer">
+  <div class="drawer-head">The Mini</div>
+  <button class="drawer-item" data-nav="today">Today’s puzzle</button>
+  <button class="drawer-item" data-nav="next">Next unsolved</button>
+  <button class="drawer-item" data-nav="random">Random puzzle</button>
+  <button class="drawer-item" data-nav="archive">Archive</button>
+  <button class="drawer-item" data-nav="stats">Stats</button>
+  <button class="drawer-item" data-nav="settings">Settings</button>
+  <div class="drawer-foot" id="drawer-foot"></div>
+</nav>
+
+<!-- Sheets -->
+<div class="sheet hidden" id="sheet-archive">
+  <div class="sheet-head"><button class="back" data-close>‹ Back</button><h2>Archive</h2><span></span></div>
+  <div class="archive-controls">
+    <input id="jump" type="number" inputmode="numeric" min="1" placeholder="Go to #">
+    <button class="pill dark" id="jump-go">Go</button>
+  </div>
+  <div class="archive-pager"><button class="pill" id="pg-prev">‹</button><span id="pg-label"></span><button class="pill" id="pg-next">›</button></div>
+  <div class="archive-grid" id="archive-grid"></div>
+  <div class="legend"><span><i class="dot gold"></i>Solved clean</span><span><i class="dot blue"></i>Solved with help</span><span><i class="dot half"></i>Started</span></div>
+</div>
+
+<div class="sheet hidden" id="sheet-stats">
+  <div class="sheet-head"><button class="back" data-close>‹ Back</button><h2>Statistics</h2><span></span></div>
+  <div class="stats" id="stats-body"></div>
+</div>
+
+<div class="sheet hidden" id="sheet-settings">
+  <div class="sheet-head"><button class="back" data-close>‹ Back</button><h2>Settings</h2><span></span></div>
+  <div class="settings">
+    <label class="setting"><span>Skip filled squares</span><input type="checkbox" id="set-skip"></label>
+    <label class="setting"><span>Show timer</span><input type="checkbox" id="set-timer"></label>
+    <label class="setting"><span>Dark mode</span><input type="checkbox" id="set-dark"></label>
+    <label class="setting"><span>Jump to next clue at end of word</span><input type="checkbox" id="set-jump"></label>
+    <div class="setting-note" id="offline-note"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <div class="modal-emoji" id="modal-emoji">🎉</div>
+    <div class="modal-title" id="modal-title">Congratulations!</div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
