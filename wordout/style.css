@@ -1,6 +1,6 @@
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#141416);--ink:light-dark(#17171a,#f4f1ea);--mute:light-dark(#5f5c57,#a8a5a0);--line:light-dark(#d9d4c8,#35353b);--card:light-dark(#fff,#202024);
---e:#0a7a3b;--m:#1765c1;--h:#cc1156;--n:#4a4852;--all:light-dark(#17171a,#34343c);--star:#ffc21a}
+--e:#0a7a3b;--m:#1765c1;--h:#cc1156;--n:#4a4852;--k:#6b35c4;--all:light-dark(#17171a,#34343c);--star:#ffc21a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{height:100%;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,sans-serif;overscroll-behavior-y:none}
@@ -83,6 +83,20 @@ svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-wi
 .big{font-size:clamp(54px,17vw,92px);font-weight:850;font-stretch:76%;line-height:.95}
 .done{background:var(--card);color:var(--ink);border-radius:26px;padding:26px 20px 20px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
 .done .stack:last-child{margin-top:auto}
+
+/* Keywords */
+.why{color:var(--mute);font-weight:600;margin-top:10px}
+.stars{display:inline-flex;gap:2px;flex:none}.stars svg{width:22px;height:22px;opacity:.4}.stars .on svg{opacity:1}
+.head .stars{margin:-6px 0 16px}.head .stars svg,.done .stars svg{width:30px;height:30px}
+.list .stars .on svg.star,.done .stars .on svg.star{fill:light-dark(#e0a200,#ffc21a);stroke:light-dark(#e0a200,#ffc21a)}
+.words section{padding:14px 0;border-bottom:1px solid var(--line)}
+.words h3{margin:0 0 4px;font-size:27px;font-weight:850;font-stretch:80%;line-height:1.05;overflow-wrap:anywhere}
+.words button{display:flex;gap:10px;width:100%;text-align:left;min-height:44px;padding:5px 0;align-items:center;line-height:1.25}
+.words .dot{align-self:stretch}.words small{display:block;color:var(--mute);font-size:14px}
+.keyback .body::before,.keyback .body::after{display:none}
+.chips.tight{margin-top:8px}.chips.tight span{padding:5px 13px;border-radius:18px;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 2px var(--line)}
+.fuse{flex:none;height:9px;background:var(--star);transform-origin:left;animation:fuse 3s linear forwards!important}@keyframes fuse{to{transform:scaleX(0)}}
+.play .count{font-size:18px}
 
 /* Sheets */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:min(94dvh,94vh);background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0;overflow-y:auto;overscroll-behavior:contain}
