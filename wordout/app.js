@@ -50,7 +50,7 @@ function clean(raw) {
   const out = { v: 1, cards: Object.create(null), own: Object.create(null), sets: Object.create(null), rounds: Object.create(null), best: Object.create(null), opt: {} };
   for (const [id, c] of Object.entries(obj(raw.cards))) {
     const o = obj(c), n = {};
-    if (str(o.a, 4000)) n.a = str(o.a, 4000);
+    if (typeof o.a === "string") n.a = str(o.a, 4000);
     if (str(o.q, 500)) n.q = str(o.q, 500);
     if (LEVEL[o.d]) n.d = o.d;
     if (o.star === true) n.star = true;
@@ -76,14 +76,16 @@ function save() {
 }
 function patch(id, ch) {
   const n = { ...S.cards[id], ...ch };
-  for (const k in n) if (n[k] == null || n[k] === "" || n[k] === false) delete n[k];
+  // The deck comes with an answer on each card. Only a different one is saved, and a blank one counts as different.
+  if (n.a === (base.find(b => b.id === id)?.a || "")) delete n.a;
+  for (const k in n) if (n[k] == null || (n[k] === "" && k !== "a") || n[k] === false) delete n[k];
   if (Object.keys(n).length) S.cards[id] = n; else delete S.cards[id];
   save();
 }
 
 /* ---------- deck ---------- */
 let base = [];
-const parseDeck = t => JSON.parse(t).filter(r => Array.isArray(r) && r.length === 5).map(([id, d, src, q, ideas]) => ({ id, d, src, q, ideas }));
+const parseDeck = t => JSON.parse(t).filter(r => Array.isArray(r) && r.length >= 5).map(([id, d, src, q, ideas, a]) => ({ id, d, src, q, ideas, a: a || "" }));
 const cleanCode = s => (s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function unlock(code) {
   const res = await fetch("deck.enc.json"); if (!res.ok) throw new Error("net");
@@ -101,7 +103,7 @@ async function refreshDeck(have) {
 }
 
 /* ---------- cards and sets ---------- */
-function make(b) { const c = S.cards[b.id] || {}; return { id: b.id, q: c.q || b.q, d: c.d || b.d, a: c.a || "", star: !!c.star, off: !!c.off, src: b.src, ideas: b.ideas || "", guess: b.src === "g" && !c.d, unsure: b.src === "u" && !c.q }; }
+function make(b) { const c = S.cards[b.id] || {}; return { id: b.id, q: c.q || b.q, d: c.d || b.d, a: c.a ?? b.a ?? "", star: !!c.star, off: !!c.off, src: b.src, ideas: b.ideas || "", guess: b.src === "g" && !c.d, unsure: b.src === "u" && !c.q }; }
 const everything = () => [...base, ...Object.entries(S.own).map(([id, c]) => ({ id, ...c, src: "own" }))].map(make).filter(c => !c.off);
 const getCard = id => { const b = S.own[id] ? { id, ...S.own[id], src: "own" } : base.find(x => x.id === id); const c = b && make(b); return c && !c.off ? c : null; };
 const BUILT = {
@@ -159,7 +161,7 @@ function home() {
   const all = everything();
   const tile = k => { const i = setInfo(k), l = inSet(k, all), r = S.rounds[k], going = r && r.i > 0 && r.i < r.ids.length;
     return h("button", { class: "set " + (i.own ? "own" : k === "star" ? "star" : ""), tone: i.tone, onclick: () => go("set", k) },
-      h("span", {}, h("b", {}, i.name), h("small", {}, going ? `Round in progress, ${r.i} of ${r.ids.length} done` : k === "star" && !l.length ? "Cards you miss land here" : !l.length ? "Empty" : `${l.filter(c => c.a).length} with your answers`)), h("i", {}, String(l.length))); };
+      h("span", {}, h("b", {}, i.name), h("small", {}, going ? `Round in progress, ${r.i} of ${r.ids.length} done` : k === "star" && !l.length ? "Cards you miss land here" : !l.length ? "Empty" : LEVEL[k] ? plural(PTS[k], "point") + " each" : k === "all" ? "Every level" : k === "star" ? "Go back through these" : k === "extra" ? "Similar prompts" : l.some(c => !c.a) ? `${l.filter(c => !c.a).length} without an answer` : "All answered")), h("i", {}, String(l.length))); };
   const mine = Object.keys(S.sets).sort((a, b) => S.sets[a].name.localeCompare(S.sets[b].name));
   return h("div", { class: "page home stack" },
     h("div", { class: "bar" }, h("h1", { class: "grow" }, "Word Out"), iconBtn("gear", "Settings", settings)),
@@ -189,7 +191,7 @@ function setPage(k) {
   const search = h("input", { type: "search", placeholder: "Search prompts and answers", "aria-label": "Search", value: find, oninput: () => { find = search.value; draw(); } });
   const page = h("div", { class: "page" },
     h("div", { class: "bar" }, iconBtn("back", "Back", back), h("span", { class: "grow" }), i.own && h("button", { class: "icon", "aria-label": "Rename or delete set", onclick: () => editSet(k) }, icon("gear"))),
-    h("div", { class: "head " + (k === "star" ? "star" : ""), tone: i.tone }, h("h1", {}, i.name), h("p", {}, `${plural(cards.length)}, ${cards.filter(c => c.a).length} with your answers`),
+    h("div", { class: "head " + (k === "star" ? "star" : ""), tone: i.tone }, h("h1", {}, i.name), h("p", {}, plural(cards.length) + (cards.some(c => !c.a) ? `, ${cards.filter(c => !c.a).length} without an answer` : "")),
       going && btn(`Continue, ${r.i} of ${r.ids.length} done`, () => go("study", k)), start, speed),
     toggle("Shuffle", "shuffle"), seg, h("div", { class: "stack" }, search, !["star", "extra"].includes(k) && btn("Add cards", () => i.own ? addMenu(k) : writeCards(k), "q")), ul);
   if (going) start.classList.add("q");
