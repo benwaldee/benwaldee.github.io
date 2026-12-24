@@ -1,7 +1,7 @@
 // The card text is stored encrypted (AES-GCM, key from the unlock code), because this repo is public.
 // Read it:  WORDOUT_CODE=... node tools/deck.mjs open > deck.json      Never commit deck.json or the code.
 // Write it: WORDOUT_CODE=... node tools/deck.mjs seal deck.json        Then bump VERSION in sw.js.
-// deck.json is a list of [id, level e|m|h, source r|u|g|p, prompt, ideas, built-in answer]. Ids must never change: saved answers use them.
+// deck.json is a list of [id, level e|m|h, source r|u|g|p, prompt, ideas, built-in answer, keyword group, why it counts]. Ids must never change: saved answers use them.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const FILE = new URL("../deck.enc.json", import.meta.url), { subtle } = crypto;

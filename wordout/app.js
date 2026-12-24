@@ -47,7 +47,7 @@ const str = (v, max) => typeof v === "string" ? v.slice(0, max) : "";
 /* Everything read back (phone storage or a backup file) is rebuilt field by field, so a damaged file can't break the app. */
 function clean(raw) {
   raw = obj(raw);
-  const out = { v: 1, cards: Object.create(null), own: Object.create(null), sets: Object.create(null), rounds: Object.create(null), best: Object.create(null), opt: {} };
+  const out = { v: 1, cards: Object.create(null), own: Object.create(null), sets: Object.create(null), rounds: Object.create(null), best: Object.create(null), keys: Object.create(null), opt: {} };
   for (const [id, c] of Object.entries(obj(raw.cards))) {
     const o = obj(c), n = {};
     if (typeof o.a === "string") n.a = str(o.a, 4000);
@@ -64,6 +64,7 @@ function clean(raw) {
     if (ids.length) out.rounds[k] = { ids, i: Math.min(Math.max(0, o.i | 0), ids.length), res: Object.fromEntries(Object.entries(obj(o.res)).filter(([, v]) => v === 0 || v === 1)) };
   }
   for (const [k, n] of Object.entries(obj(raw.best))) if (Number.isFinite(n)) out.best[k] = n;
+  for (const [k, v] of Object.entries(obj(raw.keys))) { const o = obj(v); out.keys[k] = { stars: Math.min(3, Math.max(0, o.stars | 0)), best: Number.isFinite(o.best) ? o.best : 0, star: o.star === true }; }
   const o = obj(raw.opt);
   out.opt = { shuffle: o.shuffle !== false, autostar: o.autostar !== false };
   return out;
@@ -85,7 +86,7 @@ function patch(id, ch) {
 
 /* ---------- deck ---------- */
 let base = [];
-const parseDeck = t => JSON.parse(t).filter(r => Array.isArray(r) && r.length >= 5).map(([id, d, src, q, ideas, a]) => ({ id, d, src, q, ideas, a: a || "" }));
+const parseDeck = t => JSON.parse(t).filter(r => Array.isArray(r) && r.length >= 5).map(([id, d, src, q, ideas, a, group, why]) => ({ id, d, src, q, ideas, a: a || "", group: group || "", why: why || "" }));
 const cleanCode = s => (s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function unlock(code) {
   const res = await fetch("deck.enc.json"); if (!res.ok) throw new Error("net");
@@ -94,7 +95,7 @@ async function unlock(code) {
   const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: un(d.salt), iterations: d.iter }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   let plain; try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: un(d.iv) }, key, un(d.data)); } catch { throw new Error("code"); }
   const text = new TextDecoder().decode(plain);
-  base = parseDeck(text);
+  base = parseDeck(text); keyList = null;
   try { localStorage.setItem(DECK, JSON.stringify({ v: d.v, text })); localStorage.setItem(CODE, code); } catch { }
 }
 /* After an app update the encrypted deck may be newer than the unlocked copy. */
@@ -103,7 +104,7 @@ async function refreshDeck(have) {
 }
 
 /* ---------- cards and sets ---------- */
-function make(b) { const c = S.cards[b.id] || {}; return { id: b.id, q: c.q || b.q, d: c.d || b.d, a: c.a ?? b.a ?? "", star: !!c.star, off: !!c.off, src: b.src, ideas: b.ideas || "", guess: b.src === "g" && !c.d, unsure: b.src === "u" && !c.q }; }
+function make(b) { const c = S.cards[b.id] || {}; return { id: b.id, q: c.q || b.q, d: c.d || b.d, a: c.a ?? b.a ?? "", star: !!c.star, off: !!c.off, src: b.src, group: b.group || "", why: c.a == null ? b.why || "" : "", ideas: b.ideas || "", guess: b.src === "g" && !c.d, unsure: b.src === "u" && !c.q }; }
 const everything = () => [...base, ...Object.entries(S.own).map(([id, c]) => ({ id, ...c, src: "own" }))].map(make).filter(c => !c.off);
 const getCard = id => { const b = S.own[id] ? { id, ...S.own[id], src: "own" } : base.find(x => x.id === id); const c = b && make(b); return c && !c.off ? c : null; };
 const BUILT = {
@@ -129,7 +130,8 @@ function starBtn(c, after) {
 
 /* ---------- moving between screens (the phone's back button works too) ---------- */
 let drill = null, filter = "all", find = "", flipped = false, writing = false, reloadWhenHome = false;
-const view = () => { const s = history.state; return s && s.v && (s.v === "home" || setInfo(s.k)) ? s : { v: "home" }; };
+const KEYVIEWS = { keys: () => true, flip: () => true, key: k => keyCards(k).length, rush: k => k === "*" || keyCards(k).length };
+const view = () => { const s = history.state; return s && s.v && (s.v === "home" || (KEYVIEWS[s.v] ? KEYVIEWS[s.v](s.k) : setInfo(s.k))) ? s : { v: "home" }; };
 const go = (v, k) => { if (v === "set") { filter = "all"; find = ""; } history.pushState({ v, k, n: (history.state?.n || 0) + 1 }, ""); render(); scrollTo(0, 0); };
 const swap = (v, k) => { history.replaceState({ v, k, n: history.state?.n || 0 }, ""); render(); scrollTo(0, 0); };
 const back = () => { if (history.state?.n) history.back(); else swap("home"); };
@@ -138,7 +140,7 @@ function render() {
   if (!base.length && !read("wordout:skip")) return app.replaceChildren(gate());
   const s = view();
   if (s.v === "home" && reloadWhenHome) return location.reload();
-  app.replaceChildren({ home, set: setPage, study, drill: drillPage }[s.v](s.k));
+  app.replaceChildren({ home, set: setPage, study, drill: drillPage, keys: keysPage, key: keyPage, flip: flipKeys, rush }[s.v](s.k));
 }
 const drawAgain = () => { const y = scrollY; render(); scrollTo(0, y); };
 
@@ -165,6 +167,7 @@ function home() {
   const mine = Object.keys(S.sets).sort((a, b) => S.sets[a].name.localeCompare(S.sets[b].name));
   return h("div", { class: "page home stack" },
     h("div", { class: "bar" }, h("h1", { class: "grow" }, "Word Out"), iconBtn("gear", "Settings", settings)),
+    keyNames().length > 0 && h("button", { class: "set", tone: "k", onclick: () => go("keys") }, h("span", {}, h("b", {}, "Keywords"), h("small", {}, "One word that answers a pile of cards")), h("i", {}, String(keyNames().length))),
     ...(base.length ? ["all", "e", "m", "h"] : ["all"]).map(tile), tile("star"),
     h("h2", {}, "My sets"), ...mine.map(tile), btn("New set", newSet, "q"),
     base.some(c => c.src === "p") && h("h2", {}, "Not from the game"), base.some(c => c.src === "p") && tile("extra"));
@@ -284,7 +287,7 @@ function study(k) {
     const body = h("div", { class: "body" }), face = h("div", { class: `card ${anim || ""} ${flipped ? "back" : ""}` }, h("div", { class: "top" }, h("span", {}, tag(c)), starBtn(c)), body);
     body.append(h("p", { class: "q" }, c.q));
     if (!flipped) { face.append(h("p", { class: "hint" }, "Tap to flip")); face.setAttribute("role", "button"); face.tabIndex = 0; face.setAttribute("aria-label", c.q + ". Tap to flip"); }
-    else if (c.a && !writing) { body.append(h("p", { class: "ans" }, c.a)); face.append(h("div", { class: "foot" }, btn("Edit answer", e => { e.stopPropagation(); writing = true; show(); root.querySelector("textarea").focus(); }, "q"), btn("Edit card", e => { e.stopPropagation(); edit(c.id, () => { show(); }); }, "q"))); }
+    else if (c.a && !writing) { body.append(h("p", { class: "ans" }, c.a), c.why ? h("p", { class: "why" }, c.why) : ""); face.append(h("div", { class: "foot" }, btn("Edit answer", e => { e.stopPropagation(); writing = true; show(); root.querySelector("textarea").focus(); }, "q"), btn("Edit card", e => { e.stopPropagation(); edit(c.id, () => { show(); }); }, "q"))); }
     else {
       const t = h("textarea", { rows: 4, maxlength: 4000, value: c.a, placeholder: "One per line. Best one first.", oninput: () => patch(c.id, { a: t.value.trim() ? t.value : "" }) });
       body.append(h("label", {}, "Your answers", t));
@@ -329,6 +332,86 @@ function drillPage(k) {
     drill = setInterval(tick, 100); tick(); show();
   }
   ready(); return root;
+}
+
+/* ---------- keywords ----------
+   Every easy and medium card belongs to the noun it asks about ("a movie"). A few answer words cover each noun. */
+const ODD = "everything else";
+let keyList = null;
+const keyNames = () => keyList || (keyList = base.length ? [...base.reduce((m, b) => b.group ? m.set(b.group, (m.get(b.group) || 0) + 1) : m, new Map())].sort((a, b) => (a[0] === ODD) - (b[0] === ODD) || b[1] - a[1]).map(x => x[0]) : []);
+const keyCards = k => base.filter(b => b.group === k).map(make).filter(c => !c.off);
+const keyTitle = k => { const t = k.replace(/^an? /, ""); return t[0].toUpperCase() + t.slice(1); };
+const keyFront = k => k === ODD ? "One-offs" : `Name ${k}…`;
+/* Cards grouped under the word that answers them, most useful word first. */
+function keyWords(k) {
+  const m = new Map();
+  for (const c of keyCards(k)) { const w = c.a.trim().replace(/\s*\n\s*/g, ", ") || "No answer yet"; m.has(w) ? m.get(w).push(c) : m.set(w, [c]); }
+  return [...m].sort((a, b) => b[1].length - a[1].length);
+}
+const short = (q, k) => { const t = q.replace(/^Name (an? )?/, ""), noun = k.replace(/^an? /, "") + " "; return t.startsWith(noun) ? t.slice(noun.length) : t; };
+const starRow = n => h("span", { class: "stars", role: "img", "aria-label": plural(n, "star") + " of 3" }, [1, 2, 3].map(i => h("span", { class: i <= n ? "on" : "" }, icon("star"))));
+const wordList = (k, after) => h("div", { class: "words" }, keyWords(k).map(([w, l]) => h("section", {}, h("h3", {}, w), h("ul", {}, l.map(c => h("li", {}, h("button", { onclick: e => { e.stopPropagation(); edit(c.id, after); } }, h("span", { class: "dot", tone: c.d }), h("span", {}, short(c.q, k), c.why && h("small", {}, c.why)))))))));
+function keysPage() {
+  const names = keyNames(), got = names.reduce((n, k) => n + (S.keys[k]?.stars || 0), 0), starred = names.filter(k => S.keys[k]?.star);
+  return h("div", { class: "page" }, h("div", { class: "bar" }, iconBtn("back", "Back", back)),
+    h("div", { class: "head", tone: "k" }, h("h1", {}, "Keywords"), h("p", {}, `${got} of ${names.length * 3} stars`),
+      btn("Flip the keyword cards", () => startFlip(names.filter(k => k !== ODD))), starred.length > 0 && btn(`Flip the ${starred.length} starred`, () => startFlip(starred), "q"), btn("Mixed speed round", () => go("rush", "*"), "q")),
+    h("ul", { class: "list" }, names.map(k => { const w = keyWords(k); return h("li", {}, h("button", { class: "row", onclick: () => go("key", k) }, h("span", { style: "flex:1" }, keyTitle(k), h("small", {}, `${plural(w.length, "word")} for ${plural(keyCards(k).length)}`)), starRow(S.keys[k]?.stars || 0))); })));
+}
+function keyPage(k) {
+  const w = keyWords(k), n = keyCards(k).length, best = S.keys[k]?.best;
+  return h("div", { class: "page" }, h("div", { class: "bar" }, iconBtn("back", "Back", back)),
+    h("div", { class: "head", tone: "k" }, h("h1", {}, keyTitle(k)), h("p", {}, `Learn ${plural(w.length, "word")}, answer ${plural(n)}` + (best ? `. Best score ${best}` : "")), starRow(S.keys[k]?.stars || 0), btn("Speed round", () => go("rush", k))),
+    wordList(k, drawAgain));
+}
+let flipRun = null;
+function startFlip(names, move = go) { flipRun = { ks: S.opt.shuffle ? shuffled(names) : [...names], i: 0, miss: [], back: false }; move("flip"); }
+function flipKeys() {
+  if (!flipRun) startFlipSilently(); const r = flipRun, root = h("div", { class: "play", tone: "k" });
+  const mark = ok => { const k = r.ks[r.i]; if (!ok) { r.miss.push(k); if (S.opt.autostar) { S.keys[k] = { stars: 0, best: 0, ...S.keys[k], star: true }; save(); } } r.i++; r.back = false; show("in"); };
+  const flip = () => { r.back = !r.back; show("flip"); };
+  const bar = () => h("div", { class: "bar" }, iconBtn("close", "Leave", back), h("span", { class: "count" }, `${Math.min(r.i + 1, r.ks.length)} of ${r.ks.length}`), h("span", { class: "icon" }));
+  function show(anim) {
+    const prog = h("div", { class: "prog" }, h("i", { style: `width:${r.i / r.ks.length * 100}%` })), k = r.ks[r.i];
+    if (!k) { const miss = [...new Set(r.miss)]; return root.replaceChildren(bar(), prog, h("div", { class: "done" }, h("p", { class: "big" }, `${r.ks.length - miss.length} of ${r.ks.length}`), h("p", {}, miss.length ? "Missed: " + miss.map(x => keyTitle(x).toLowerCase()).join(", ") + "." : "You knew every one."), h("div", { class: "stack" }, miss.length > 0 && btn(`Go back through the ${miss.length} missed`, () => startFlip(miss, swap)), btn("Run these again", () => startFlip(r.ks, swap), "q"), btn("Done", back, miss.length ? "q" : "")))); }
+    const on = !!S.keys[k]?.star, star = iconBtn("star", on ? "Remove star" : "Star this keyword", e => { e.stopPropagation(); S.keys[k] = { stars: 0, best: 0, ...S.keys[k], star: !on }; save(); show(); }, on ? "on" : "");
+    const w = keyWords(k), body = h("div", { class: "body" }, r.back ? wordList(k, () => show()) : h("p", { class: "q" }, keyFront(k)));
+    const face = h("div", { class: `card ${anim || ""} ${r.back ? "keyback" : ""}`, onclick: e => { if (!e.target.closest("button")) flip(); } }, h("div", { class: "top" }, h("span", {}, r.back ? keyFront(k) : `${plural(w.length, "word")} for ${plural(keyCards(k).length)}`), star), body, !r.back && h("p", { class: "hint" }, "Say your words, then tap to flip"));
+    root.replaceChildren(bar(), prog, face, r.back ? h("div", { class: "acts", style: "grid-template-columns:1fr 1fr" }, h("button", { class: "miss", onclick: () => mark(false) }, "Missed some"), h("button", { onclick: () => mark(true) }, "Knew them")) : h("div", { class: "acts", style: "grid-template-columns:56px 1fr" }, h("button", { class: "side", "aria-label": "Previous keyword", disabled: !r.i, onclick: () => { r.i--; show("in"); } }, icon("back")), h("button", { onclick: flip }, "Flip")));
+  }
+  root._key = e => { if (e.target.closest("dialog,button")) return; if (e.key === " " && r.i < r.ks.length) { e.preventDefault(); flip(); } };
+  show(); return root;
+}
+const startFlipSilently = () => { flipRun = { ks: shuffled(keyNames().filter(k => k !== ODD)), i: 0, miss: [], back: false }; };
+
+/* Speed round: say the answer, tap, own up. Three stars means 90% right the first time, under 3 seconds a card. */
+const FAST = 3000;
+function rush(k) {
+  const mixed = k === "*", root = h("div", { class: "play", tone: "k" }), name = mixed ? "Mixed speed round" : keyTitle(k);
+  const pool = () => mixed ? shuffled(keyNames().flatMap(keyCards).filter(c => c.a)).slice(0, 25) : shuffled(keyCards(k).filter(c => c.a));
+  const bar = (mid, right) => h("div", { class: "bar" }, iconBtn("close", "Leave", back), h("span", { class: "count" }, mid || ""), h("span", { class: "clock" }, right || ""));
+  root.replaceChildren(bar(name), h("div", { class: "done" }, h("p", { class: "big" }, mixed ? "25 cards" : plural(pool().length)), h("p", {}, "Say the answer out loud, then tap the card. Beat the bar for double points, and keep a streak going for more. Misses come back until you get them."),
+    !mixed && h("div", {}, h("b", {}, "Your words"), h("div", { class: "chips tight" }, keyWords(k).map(([w, l]) => h("span", {}, l.length > 1 ? `${w} ×${l.length}` : w)))), h("div", { class: "stack" }, btn("Start", run))));
+  function run() {
+    const q = pool().map(c => ({ c, first: true })), total = q.length; let pts = 0, streak = 0, top = 0, ok = 0, ms = 0;
+    const next = () => {
+      const x = q.shift(); if (!x) return over(); const c = x.c, t0 = performance.now(); root.style.setProperty("--t", `var(--${c.d})`);
+      const card = h("div", { class: "card in", onclick: () => open() }, h("i", { class: "fuse" }), h("div", { class: "body" }, h("p", { class: "q" }, c.q)), h("p", { class: "hint" }, "Say it, then tap"));
+      const open = () => {
+        const took = performance.now() - t0, fast = took < FAST;
+        const grade = got => { if (x.first) { ms += took; if (got) ok++; } if (got) { streak++; top = Math.max(top, streak); pts += (fast ? 20 : 10) + Math.min(streak - 1, 10); } else { streak = 0; if (S.opt.autostar) patch(c.id, { star: true }); q.splice(Math.min(3, q.length), 0, { c, first: false }); } next(); };
+        root.replaceChildren(bar(`${pts} points`, streak > 1 ? `${streak}×` : ""), h("div", { class: "card back" }, h("div", { class: "top" }, h("span", {}, fast ? `Fast, ${(took / 1000).toFixed(1)} seconds` : `${(took / 1000).toFixed(1)} seconds`), h("span", { class: "icon" })), h("div", { class: "body" }, h("p", { class: "q" }, c.q), h("p", { class: "ans" }, c.a), c.why ? h("p", { class: "why" }, c.why) : "")), h("div", { class: "acts", style: "grid-template-columns:1fr 1fr" }, h("button", { class: "miss", onclick: () => grade(false) }, "Missed"), h("button", { onclick: () => grade(true) }, "Had it")));
+      };
+      root.replaceChildren(bar(`${pts} points`, streak > 1 ? `${streak}×` : ""), card, h("div", { class: "acts", style: "grid-template-columns:1fr" }, h("button", { onclick: () => open() }, "Show answer")));
+    };
+    const over = () => {
+      const right = ok / total, avg = ms / total, stars = right >= .9 && avg < FAST ? 3 : right >= .8 ? 2 : 1, old = S.keys[k] || {}, better = pts > (old.best || 0);
+      S.keys[k] = { stars: Math.max(stars, old.stars || 0), best: Math.max(pts, old.best || 0), star: !!old.star }; save(); root.style.setProperty("--t", "var(--k)");
+      root.replaceChildren(bar(name), h("div", { class: "done" }, starRow(stars), h("p", { class: "big" }, `${pts} points`), h("p", {}, `${ok} of ${total} right the first time, ${(avg / 1000).toFixed(1)} seconds a card. Longest streak ${top}.` + (better && old.best ? " New best." : "")), stars < 3 && h("p", { class: "mute" }, right < .8 ? "Get 80% right the first time for two stars." : right < .9 ? "Get 90% right, under 3 seconds a card, for three." : "Get under 3 seconds a card for three stars."), h("div", { class: "stack" }, btn("Go again", run), btn("Done", back, "q"))));
+    };
+    next();
+  }
+  return root;
 }
 
 /* ---------- settings ---------- */
