@@ -1,6 +1,6 @@
 // Offline copy of Word Out. Bump VERSION with every release so phones pick it up.
 // Only "wordout-" caches are touched here: the other apps on this site keep their own.
-const VERSION = "wordout-v1";
+const VERSION = "wordout-v2";
 const FILES = ["./", "style.css", "app.js", "deck.enc.json", "manifest.webmanifest", "fonts/archivo.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
