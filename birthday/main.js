@@ -8,7 +8,7 @@ const GIFTS = {
   movie: { when: "Movie time", wrap: 2, scene: "theater", opts: [{ id: "movie", icon: "movie", name: "Jumanji 2" }] },
   dinner: { when: "Dinner", wrap: 3, scene: "night", pick: true, opts: [
     { id: "radish", icon: "radish", name: "The Pickled Radish" },
-    { id: "cyds", icon: "cyds", name: "Cyd's" } ] },
+    { id: "chez", icon: "chez", name: "2Chez" } ] },
   late: { when: "Back at home", wrap: 4, scene: "cozy", pick: true, opts: [
     { id: "slush", icon: "slush", name: "Movie night", list: ["A movie at home", "Sonic slushies"] },
     { id: "cocoa", icon: "cocoa", name: "Reading night", list: ["Books", "Hot chocolate"] } ] }
@@ -49,7 +49,7 @@ const STEPS = [
   { game: "lights", scene: "night" },
   { say: "night", music: "evening", lines: [[T, "So pretty! And you get to pick this next part."]] },
   { gift: "dinner" },
-  { say: "night", music: "evening", lines: { radish: [[S, "The Pickled Radish! I don't know what a radish is and I want nine."], [T, "Excellent taste, as always."]], cyds: [[T, "Cyd's! Excellent taste, as always."], [S, "Dessert first. That's birthday law."]] }, from: "dinner" },
+  { say: "night", music: "evening", lines: { radish: [[S, "The Pickled Radish! I don't know what a radish is and I want nine."], [T, "Excellent taste, as always."]], chez: [[T, "2Chez! Excellent taste, as always."], [S, "Dessert first. That's birthday law."]] }, from: "dinner" },
   { wait: "dinner" },
   /* home from dinner */
   { say: "cozy", music: "evening", lines: [[S, "You're home! You're HOME! Did you bring me any?"], [A, "We were left alone with the drinks. Sunni happened to them."], [T, "Could you sort them out? I'd do it, but... paws."]] },
@@ -76,6 +76,7 @@ const WAITS = { // the stopping points: she can close the app here and it stays 
 const TEST = /[?&#]test/.test(location.href), KEY = TEST ? "birthday-test2" : "birthday-v2";
 let save; try { save = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} 
 if (!save || typeof save.step !== "number" || save.step >= STEPS.length) save = { step: 0, picks: {}, games: {}, sound: true };
+if (save.picks.dinner === "cyds") save.picks.dinner = "chez"; // renamed option
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 Sound.set(save.sound !== false);
 
