@@ -1,5 +1,5 @@
 // Birthday game: keeps itself on the phone. Online it fetches the newest version first; offline or on slow signal it opens the saved copy.
-const V = "birthday-2";
+const V = "birthday-3";
 const FILES = ["./", "index.html", "style.css", "art.js", "audio.js", "games.js", "main.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "fonts/jersey-15.woff2", "fonts/jersey-10.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("birthday-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

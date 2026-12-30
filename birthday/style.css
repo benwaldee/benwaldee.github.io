@@ -75,7 +75,7 @@ h1, h2, h3 { font-weight: 700; line-height: 1.05; text-wrap: balance; }
 .g-head { display: flex; gap: 10px; align-items: center; min-height: 64px; margin-bottom: 10px; } .g-face { flex: none; } .g-text { flex: 1; min-width: 0; align-self: start; } .g-text h2 { font-size: 27px; } .g-msg { font-size: 20px; line-height: 1.12; margin-top: 2px; min-height: 2.24em; text-wrap: pretty; } .g-side { display: grid; gap: 9px; padding-right: 3px; }
 .row { display: flex; justify-content: center; gap: 16px; margin-top: 16px; }
 
-.cw { --c: min(calc((var(--bw) - 34px) / 9), calc((var(--H) - 440px) / 9), 44px); display: grid; grid-template-columns: repeat(9, var(--c)); justify-content: center; gap: 0; width: max-content; margin: 0 auto; padding: 3px; }
+.cw { --c: min(calc((var(--bw) - 34px) / 9), calc((var(--H) - 446px - var(--top) - var(--bot) * .7) / 9), 44px); display: grid; grid-template-columns: repeat(9, var(--c)); justify-content: center; gap: 0; width: max-content; margin: 0 auto; padding: 3px; }
 .cwc { position: relative; height: var(--c); background: #fff; box-shadow: 0 0 0 1.5px var(--ink); } .cwc i { position: absolute; left: 3px; top: 1px; font: 400 13px/1 Jersey; } .cwc b { font-size: calc(var(--c) * .8); line-height: calc(var(--c) * 1.1); font-weight: 600; }
 .cwc.blk { visibility: hidden; } .cwc.in { background: #ffc9de; } .cwc.at { background: var(--butter); } .cwc.won { background: var(--mint); }
 .clue { display: flex; align-items: center; justify-content: space-between; background: #fff; margin: 14px 3px 13px; min-height: 48px; text-align: center; font-size: 22px; line-height: 1.08; } .clue span { flex: 1; } .arr { width: 44px; height: 48px; position: relative; flex: none; } .arr::after { content: ""; position: absolute; left: 19px; top: 21px; width: 6px; height: 6px; background: var(--hot); } .arr.l::after { box-shadow: 6px -6px 0 var(--hot), 6px 6px 0 var(--hot); } .arr.r::after { box-shadow: -6px -6px 0 var(--hot), -6px 6px 0 var(--hot); }
@@ -119,7 +119,7 @@ h1, h2, h3 { font-weight: 700; line-height: 1.05; text-wrap: balance; }
 /* short phones (or a phone browser with its toolbars showing) */
 @media (max-height: 700px) {
   .g-head { min-height: 52px; margin-bottom: 8px; } .g-msg { font-size: 18px; min-height: 0; }
-  .cw { --c: min(calc((var(--bw) - 34px) / 9), clamp(23px, calc((var(--H) - 340px) / 9), 44px)); }
+  .cw { --c: min(calc((var(--bw) - 34px) / 9), clamp(23px, calc((var(--H) - 400px - var(--top)) / 9), 44px)); }
   .clue { margin: 11px 3px 10px; min-height: 42px; font-size: 20px; } .arr { height: 42px; } .arr::after { top: 18px; }
   .key { height: 34px; } .kr { margin-bottom: 8px; }
   .nono { --c: min(calc((var(--bw) - 30px - var(--g)) / 10), clamp(20px, calc((var(--H) - 330px) / 10), 34px)); }
@@ -128,3 +128,4 @@ h1, h2, h3 { font-weight: 700; line-height: 1.05; text-wrap: balance; }
 @media (max-height: 700px) { .cwc i { font-size: 11px; left: 2px; } }
 @media (max-height: 600px) { .title { padding-bottom: 24px; } }
 #ui:has(.veil) { z-index: 2; }
+.veil.day { padding-top: calc(var(--top) + 28px); padding-bottom: calc(var(--bot) + 10px); } .veil.day .sheet { padding: 34px 12px 14px; } .veil.day .stops { gap: 11px; margin-bottom: 16px; } .veil.day .stop { min-height: 62px; } .veil.day .link { margin-top: 8px; padding: 6px; }
