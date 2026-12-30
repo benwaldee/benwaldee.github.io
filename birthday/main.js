@@ -14,7 +14,7 @@ const GIFTS = {
     { id: "radish", icon: "radish", name: "The Pickled Radish" },
     { id: "chez", icon: "chez", name: "2Chez" } ] },
   late: { when: "Back at home", wrap: 4, scene: "cozy", pick: true, opts: [
-    { id: "slush", icon: "slush", name: "Movie night", list: ["A movie at home", "Sonic slushies"] },
+    { id: "slush", icon: "slush", name: "Show night", list: ["Watch a show", "Sonic slushies"] },
     { id: "cocoa", icon: "cocoa", name: "Reading night", list: ["Books", "Hot chocolate"] } ] }
 };
 const S = "sunni", T = "laura", A = "stormi";
@@ -24,49 +24,49 @@ const STEPS = [
   { game: "cross", scene: "bedroom" },
   { say: "bedroom", music: "day", lines: [[T, "You did it! Now for the very first bow... where's the bow?"], [S, "I put it under a cup so it would be safe!"], [S, "Then I moved the cups. For fun."], [A, "Keep your eye on it. Sunni is quick."]] },
   { game: "cups", scene: "bedroom" },
-  { say: "bedroom", music: "day", lines: [[S, "Aw, you found it! Okay. Bow time. BOW TIME!"]] },
+  { say: "bedroom", music: "day", lines: [[S, "Aw, you found it! Okay. Bow time. BOW TIME!"], [T, "Give it a good pull. I tied it myself, and I am very proud of it."]] },
   { gift: "morning" },
-  { say: "bedroom", music: "day", lines: { home: [[A, "Home. Where the laps are. Correct answer."], [S, "I will be helping with the sandwiches."]], cxt: [[T, "Cold brew out on the town. Very chic."], [S, "Bring me back one entire sandwich."]] }, from: "morning" },
+  { say: "bedroom", music: "day", lines: { home: [[A, "Home. Where the laps are. Correct answer."], [S, "I will be helping with the sandwiches."], [T, "And I will be on the good blanket, looking soft."]], cxt: [[T, "Cold brew out on the town. Very chic."], [S, "Bring me back one entire sandwich."], [T, "And bring me back a compliment."]] }, from: "morning" },
   { wait: "morning" },
   /* midday */
   { say: "meadow", music: "day", lines: [[T, "Fed and caffeinated! On to the middle of the day."], [S, "I made you a painting! Well, I found the paint. Then I mixed it. All of it."], [A, "Every tube. On purpose."]] },
   { game: "pour", scene: "meadow" },
   { say: "meadow", music: "day", lines: [[T, "Beautiful. Now for your next bow... wait."], [A, "Sunni. What's in your mouth?"], [S, "Nuffing."], [T, "Win it back. Sunni can't resist a matching game."]] },
   { game: "pairs", scene: "meadow" },
-  { say: "meadow", music: "day", lines: [[S, "Ptoo! Okay, okay. One bow. Only a little bit chewed."]] },
+  { say: "meadow", music: "day", lines: [[S, "Ptoo! Okay, okay. One bow. Only a little bit chewed."], [T, "I fluffed it. You can hardly see the teeth marks. Go on, pull!"]] },
   { gift: "midday" },
-  { say: "museum", music: "day", lines: { museum: [[A, "Quiet. Dim. Lots of benches. A museum is just a nap with walls."], [S, "The rule is touch NOTHING. I've been told that so many times."]], shop: [[T, "Target, Ulta AND Sephora? I have never been prouder."], [S, "Get me something from Target! I don't need anything. That's the whole point."], [A, "No glitter. Sunni eats glitter."]] }, from: "midday" },
+  { say: "museum", music: "day", lines: { museum: [[A, "Quiet. Dim. Lots of benches. A museum is just a nap with walls."], [S, "The rule is touch NOTHING. I've been told that so many times."], [T, "If anyone asks, I belong in the art wing."]], shop: [[T, "Target, Ulta AND Sephora? I have never been prouder."], [S, "Get me something from Target! I don't need anything. That's the whole point."], [A, "No glitter. Sunni eats glitter."], [T, "One highlighter for me, please. For my paws."]] }, from: "midday" },
   { wait: "midday" },
   /* movie */
   { say: "rooftops", music: "evening", lines: [[T, "Ooh, look at that sky. Time for the next part of the plan."], [S, "I put the numbers in order for you! Then I sat on them."], [A, "It's sudoku now. A small one. Breathe."]] },
   { game: "sudoku", scene: "rooftops" },
   { say: "rooftops", music: "evening", lines: [[T, "So smart! One more test before the bow."], [A, "Do you speak cat?"], [S, "Repeat after us! MEOW!"]] },
   { game: "simon", scene: "rooftops" },
-  { say: "rooftops", music: "evening", lines: [[A, "Your accent is terrible. I loved it."], [T, "Pull the bow!"]] },
+  { say: "rooftops", music: "evening", lines: [[A, "Your accent is terrible. I loved it."], [T, "Ignore Stormi. You sounded beautiful. We should do duets."], [T, "Now pull the bow!"]] },
   { gift: "movie" },
   { say: "theater", music: "evening", lines: { movie: [[S, "A JUNGLE movie? My old name was CHEETAH. I was born for this."], [A, "You were born for the couch."], [T, "Save me the good seat. All of them are the good seat."]], doom: [[S, "Superheroes! I can fly, too. Off the counter."], [A, "It's called DOOMSDAY. Finally, a movie that gets me."], [T, "I'd look amazing in a cape. Just saying."]] }, from: "movie" },
   { wait: "movie" },
   /* dinner */
   { say: "night", music: "evening", lines: [[T, "The stars are out, and somebody's tummy is rumbling."], [S, "It's mine. It's always mine."], [A, "There's a picture hiding in this next one. Handsome face. You'll see."]] },
   { game: "nono", scene: "night" },
-  { say: "night", music: "evening", lines: [[A, "Told you. Gorgeous."], [S, "I got you some string lights! I only played with them a little."], [T, "They're in a knot. Turn the pieces until every bulb is lit."]] },
+  { say: "night", music: "evening", lines: [[A, "Told you. Gorgeous."], [T, "And where is MY picture, exactly?"], [S, "I got you some string lights! I only played with them a little."], [T, "They're in a knot. Turn the pieces until every bulb is lit."]] },
   { game: "lights", scene: "night" },
   { say: "night", music: "evening", lines: [[T, "So pretty! Now pull the bow. It's picking time again."]] },
   { gift: "dinner" },
-  { say: "night", music: "evening", lines: { radish: [[S, "The Pickled Radish! I don't know what a radish is and I want nine."], [T, "Excellent taste, as always."]], chez: [[T, "2Chez! Excellent taste, as always."], [S, "Dessert first. That's birthday law."]] }, from: "dinner" },
+  { say: "night", music: "evening", lines: { radish: [[S, "The Pickled Radish! I don't know what a radish is and I want nine."], [T, "Excellent taste, as always. Wear the cute shoes."]], chez: [[T, "2Chez! Excellent taste, as always."], [S, "Dessert first. That's birthday law."], [T, "Wear the cute shoes."]] }, from: "dinner" },
   { wait: "dinner" },
   /* home from dinner */
-  { say: "cozy", music: "evening", lines: [[S, "You're home! You're HOME! Did you bring me any?"], [A, "We were left alone with the drinks. Sunni happened to them."], [T, "Could you sort them out? I'd do it, but... paws."]] },
-  { game: "pour2", scene: "cozy" },
-  { say: "cozy", music: "evening", lines: [[T, "Perfect. Now, the very last bow."], [A, "I hid it inside a picture. Sunni will never find it there."], [S, "I found it four times."]] },
+  { say: "cozy", music: "evening", lines: [[S, "You're home! You're HOME! Did you bring me any?"], [T, "Welcome back, gorgeous. I kept your spot warm."], [A, "We were left alone with the fridge magnets. Sunni happened to them."], [T, "Every word is on the floor! Could you sort them into groups? I'd do it, but... paws."]] },
+  { game: "groups", scene: "cozy" },
+  { say: "cozy", music: "evening", lines: [[T, "So organized. I could cry. Now, the very last bow."], [A, "I hid it inside a picture. Sunni will never find it there."], [S, "I found it four times."]] },
   { game: "nono2", scene: "cozy" },
-  { say: "cozy", music: "evening", lines: [[S, "There it is! LAST BOW! Pull it, pull it!"]] },
+  { say: "cozy", music: "evening", lines: [[S, "There it is! LAST BOW! Pull it, pull it!"], [T, "I saved the prettiest one for last."]] },
   { gift: "late" },
-  { say: "cozy", music: "evening", lines: { slush: [[S, "Slushies! I call the blue one."], [A, "A movie means sitting still. I approve."]], cocoa: [[T, "Hot chocolate and a good book. So cozy."], [A, "Finally. A lap that isn't going anywhere."]] }, from: "late" },
+  { say: "cozy", music: "evening", lines: { slush: [[S, "Slushies! I call the blue one."], [A, "A show means sitting still. I approve."], [T, "I get to pick the show. Something with ball gowns."]], cocoa: [[T, "Hot chocolate and a good book. So cozy."], [A, "Finally. A lap that isn't going anywhere."]] }, from: "late" },
   /* cake */
   { say: "party", music: "day", lines: [[S, "That's the whole plan! But WAIT."], [T, "There's cake. The candles are being a little difficult."], [A, "Light all nine and you get a wish."]] },
   { game: "candles", scene: "party" },
-  { say: "party", music: "birthday", party: true, lines: [[S, "HAPPY BIRTHDAY, JORDAN!!!"], [T, "We hope today was as lovely as you are."], [A, "You're our favorite. Don't tell the others I said that."]] },
+  { say: "party", music: "birthday", party: true, lines: [[S, "HAPPY BIRTHDAY, JORDAN!!!"], [T, "We hope today was as lovely as you are."], [T, "And you are very, very lovely."], [A, "You're our favorite. Don't tell the others I said that."]] },
   { end: true }
 ];
 const WAITS = { // the stopping points: she can close the app here and it stays put
@@ -164,7 +164,7 @@ function playGame(id, done) {
   const api = { state: save.games[id] || (save.games[id] = {}), save: store, tell: (w, t) => tell(w, t, 4200), win() { if (won) return; won = true; clearTimeout(mt); hint.disabled = true; tell(["sunni", "laura", "stormi"][Math.random() * 3 | 0], "Yes!! You got it!"); Sound.fx("win"); cheer(2200); confetti(60); panel.classList.add("done"); setTimeout(() => { panel.classList.add("out"); setTimeout(() => { delete save.games[id]; clearUI(); placeGround(); done(); }, 380); }, id.startsWith("nono") ? 2600 : 1700); } };
   const hint = btn("small hint", "Hint", () => { Sound.fx("tap"); api.hint(); }); const side = el("div", "g-side"); side.append(hint);
   if (TEST) side.append(btn("small", "Skip", () => { if (!won) api.solve(); }));
-  const t = el("div", "g-text"); t.append(el("h2", "", def.title), msg); head.append(face, t, side); panel.append(head, box); ui.append(panel); tell(def.who, def.rule); def.start(box, api); placeGround(); roam(); Sound.music("puzzle"); if (window.ResizeObserver) new ResizeObserver(placeGround).observe(panel);
+  const t = el("div", "g-text"); t.append(el("h2", "", def.title), msg); head.append(face, t, side); panel.append(head, box); ui.append(panel); tell(def.who, def.rule); def.start(box, api); if (api.fit) { api.fit(); addEventListener("resize", function f() { if (!panel.isConnected) return removeEventListener("resize", f); api.fit(); }); } placeGround(); roam(); Sound.music("puzzle"); if (window.ResizeObserver) new ResizeObserver(placeGround).observe(panel);
 }
 
 /* ================= presents ================= */

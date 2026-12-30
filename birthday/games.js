@@ -3,6 +3,8 @@
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const btn = (cls, txt, fn) => { const b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };
 
+/* Squares with fractional sizes make grid lines drift apart, so every board gets a whole-pixel square (a multiple of `step`). */
+function snap(grid, step = 1) { grid.style.removeProperty("--c"); const p = el("i"); p.style.cssText = "position:absolute;visibility:hidden;width:var(--c)"; grid.append(p); const w = p.getBoundingClientRect().width; p.remove(); if (w) grid.style.setProperty("--c", Math.max(step, Math.floor((w + .01) / step) * step) + "px"); grid.style.translate = ""; const q = grid.getBoundingClientRect().left; grid.style.translate = -(q - Math.floor(q)) + "px 0"; }
 const GAMES = {};
 
 /* ---- mini crossword ---- */
@@ -30,13 +32,12 @@ GAMES.cross = { title: "Mini crossword", who: "stormi", rule: "Tap a square and 
     api.hint = () => { if (done) return; let i = st.g[at] === sol(at) ? all.find(j => !black(j) && st.g[j] && st.g[j] !== sol(j)) ?? words[cur].w.concat(all.filter(j => !black(j))).find(j => st.g[j] !== sol(j)) : at; st.g[i] = sol(i); at = i; if (!words[cur].w.includes(i)) cur = words.findIndex(w => w.w.includes(i)); api.save(); draw(); check(); };
     api.solve = () => { for (let i = 0; i < NN; i++) if (!black(i)) st.g[i] = sol(i); draw(); check(); };
     const key = e => { if (!grid.isConnected) return document.removeEventListener("keydown", key); if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) type(e.key.toUpperCase()); else if (e.key === "Backspace") type("<"); }; document.addEventListener("keydown", key);
-    box.append(grid, clue, kb); draw();
+    box.append(grid, clue, kb); api.fit = () => snap(grid); draw();
   } };
 
 /* ---- color pour ---- */
 const TINT = ["#f0609a", "#ffd672", "#6fcf9f", "#7fc0f7", "#a884ee", "#f2924a"];
 const POUR = [[0, 1, 2, 3], [4, 0, 5, 1], [2, 4, 3, 5], [1, 5, 0, 2], [3, 4, 1, 0], [5, 3, 4, 2], [], []];
-const POUR2 = [[3, 5, 0, 4], [1, 2, 4, 0], [5, 3, 1, 2], [0, 4, 5, 3], [2, 1, 3, 5], [4, 0, 2, 1], [], []];
 const pourTop = t => { let n = 0; const c = t[t.length - 1]; while (n < t.length && t[t.length - 1 - n] === c) n++; return [c, n]; };
 const pourOK = (T, a, b) => a !== b && T[a].length && T[b].length < 4 && (!T[b].length || pourTop(T[b])[0] === pourTop(T[a])[0]);
 const pourDo = (T, a, b) => { const U = T.map(t => t.slice()), [c, n] = pourTop(U[a]); let k = Math.min(n, 4 - U[b].length); while (k--) { U[a].pop(); U[b].push(c); } return U; };
@@ -99,7 +100,6 @@ const pourGame = (title, who, POUR) => ({ title, who, rule: "Tap a tube, then ta
     const row = el("div", "row"); row.append(undo, again); box.append(rack, row); label(); measure(); requestAnimationFrame(frame);
   } });
 GAMES.pour = pourGame("Unmix the colors", "sunni", POUR);
-GAMES.pour2 = pourGame("Sort the drinks", "stormi", POUR2);
 
 /* ---- cat pairs ---- */
 GAMES.pairs = { title: "Get the bow back", who: "laura", rule: "Flip two cards at a time and find all 8 pairs.",
@@ -128,7 +128,7 @@ GAMES.sudoku = { title: "Mini sudoku", who: "sunni", rule: "Fill in 1 to 6. No r
     api.hint = () => { if (done) return; const w = i => st.g[i] !== +SUDO.s[i]; let i = w(at) ? at : st.g.findIndex((v, j) => v && w(j)); if (i < 0) i = st.g.findIndex((_, j) => w(j)); at = i; put(+SUDO.s[i]); };
     api.solve = () => { st.g = [...SUDO.s].map(Number); at = [...SUDO.p].findIndex(c => c === "0"); put(+SUDO.s[at]); };
     const key = e => { if (!grid.isConnected) return document.removeEventListener("keydown", key); if (/^[1-6]$/.test(e.key)) put(+e.key); else if (e.key === "Backspace") put(0); }; document.addEventListener("keydown", key);
-    box.append(grid, pad); draw();
+    box.append(grid, pad); api.fit = () => snap(grid); draw();
   } };
 
 /* ---- nonogram ---- */
@@ -157,7 +157,7 @@ const nonoGame = (title, who, NONO, NPIC) => ({ title, who, rule: "Numbers are h
     const clear = btn("small", "Clear", () => { if (done) return; st.g.fill(0); api.save(); draw(); Sound.fx("tap"); });
     api.hint = () => { if (done) return; const wrong = st.g.findIndex((v, i) => v === 1 && !sol[i] || v === 2 && sol[i]); if (wrong >= 0) { st.g[wrong] = sol[wrong] ? 1 : 2; api.tell("stormi", "That square was wrong. Fixed it."); } else { let best = -1, bn = 99; for (let r = 0; r < S; r++) { const miss = row(sol, r).filter((v, c) => v && st.g[r * S + c] !== 1).length; if (miss && miss < bn) { bn = miss; best = r; } } if (best >= 0) for (let c = 0; c < S; c++) st.g[best * S + c] = sol[best * S + c] ? 1 : 2; } Sound.fx("good"); api.save(); draw(); check(); };
     api.solve = () => { st.g = sol.slice(); draw(); check(); };
-    const bar = el("div", "row"); bar.append(fill, mark, clear); box.append(wrap, bar); draw(); check();
+    const bar = el("div", "row"); bar.append(fill, mark, clear); box.append(wrap, bar); api.fit = () => snap(wrap); draw(); check();
   } });
 GAMES.nono = nonoGame("Hidden picture", "stormi", NONO, NPIC);
 GAMES.nono2 = nonoGame("Find the last bow", "stormi", NONO2, NPIC2);
@@ -194,7 +194,7 @@ GAMES.cups = { title: "Which cup?", who: "sunni", rule: "Watch the bow, then tap
 /* ---- do you speak cat ---- */
 GAMES.simon = { title: "Do you speak cat?", who: "laura", rule: "Watch who meows, then tap the cats in the same order.",
   start(box, api) {
-    const st = api.state, ids = ["sunni", "stormi", "laura"]; if (!st.q) { st.q = [0, 1, 2, 0].map(() => Math.random() * 3 | 0); st.q.push((st.q[3] + 1) % 3); if (st.q[0] === st.q[1]) st.q[1] = (st.q[0] + 1) % 3; st.n = 2; api.save(); }
+    const st = api.state, ids = ["sunni", "stormi", "laura"]; if (!st.q || st.q[0] !== 0 || st.q[3] !== 0) { const a = 1 + (Math.random() * 2 | 0); st.q = [0, a, 3 - a, 0, 1 + (Math.random() * 2 | 0)]; st.n = 2; api.save(); }
     let k = 0, live = false, over = false, run = 0; const row = el("div", "choir"), dots = el("div", "dots"), cs = ids.map((id, i) => { const b = btn("singer", "", () => tap(i)); b.append(pic(SPR[id].head, 4), pic(SPR[id].headTalk, 4, "m"), el("span", "", CATS[id].name)); b.querySelector("span").style.background = CATS[id].tag; row.append(b); return b; }), msg = el("p", "turn"); box.append(row, msg, dots);
     const wait = ms => new Promise(r => setTimeout(r, ms)), sing = i => { Sound.fx("meow", ids[i]); cs[i].classList.add("on"); setTimeout(() => cs[i].classList.remove("on"), 420); }, mark = () => dots.replaceChildren(...Array.from({ length: st.n }, (_, i) => el("i", i < k ? "on" : "")));
     async function play() { const me = ++run; live = false; k = 0; mark(); msg.textContent = "Listen..."; await wait(800); for (let i = 0; i < st.n; i++) { if (me !== run || !box.isConnected) return; sing(st.q[i]); await wait(680); } if (me !== run) return; live = true; msg.textContent = "Your turn!"; }
@@ -205,15 +205,31 @@ GAMES.simon = { title: "Do you speak cat?", who: "laura", rule: "Watch who meows
 /* ---- string lights ---- */
 GAMES.lights = { title: "Fix the string lights", who: "sunni", rule: "Tap a piece to turn it. Connect every bulb to the plug.",
   start(box, api) {
-    const N = 5, D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]], st = api.state, turn = (m, n) => { while (n--) m = (m << 1 | m >> 3) & 15; return m; }, SRC = 12;
-    if (!st.m) { let m; do { m = Array(25).fill(0); const seen = new Set([SRC]), stack = [SRC]; while (stack.length) { const i = stack[Math.random() < .45 ? stack.length - 1 : Math.random() * stack.length | 0], x = i % N, y = i / N | 0, o = D.filter(([a, b]) => x + a >= 0 && x + a < N && y + b >= 0 && y + b < N && !seen.has(i + a + b * N)); if (!o.length) { stack.splice(stack.indexOf(i), 1); continue; } const [a, b, f, t] = o[Math.random() * o.length | 0], j = i + a + b * N; m[i] |= f; m[j] |= t; seen.add(j); stack.push(j); } } while (m.includes(15) || m.filter(v => [1, 2, 4, 8].includes(v)).length < 7); st.m = m; st.t = m.map(() => 1 + (Math.random() * 3 | 0)); api.save(); }
+    const N = 4, NN = 16, D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]], st = api.state, turn = (m, n) => { while (n--) m = (m << 1 | m >> 3) & 15; return m; }, SRC = 5;
+    if (!st.m || st.m.length !== NN) { let m; do { m = Array(NN).fill(0); const seen = new Set([SRC]), stack = [SRC]; while (stack.length) { const i = stack[Math.random() < .45 ? stack.length - 1 : Math.random() * stack.length | 0], x = i % N, y = i / N | 0, o = D.filter(([a, b]) => x + a >= 0 && x + a < N && y + b >= 0 && y + b < N && !seen.has(i + a + b * N)); if (!o.length) { stack.splice(stack.indexOf(i), 1); continue; } const [a, b, f, t] = o[Math.random() * o.length | 0], j = i + a + b * N; m[i] |= f; m[j] |= t; seen.add(j); stack.push(j); } } while (m.includes(15) || m.filter(v => [1, 2, 4, 8].includes(v)).length < 5); st.m = m; st.t = m.map(() => Math.random() < .35 ? 0 : 1 + (Math.random() * 3 | 0)); if (st.t.filter(v => v).length < 8) st.t.fill(1, 0, 8); api.save(); }
     const now = i => turn(st.m[i], st.t[i] % 4); let over = false; const grid = el("div", "wires"), tiles = st.m.map((m, i) => { const b = btn("wire", "", () => { if (over) return; st.t[i]++; Sound.fx("put"); api.save(); draw(); }); b.setAttribute("aria-label", "Piece " + (i + 1)); b.append(art(m, i === SRC, 0), art(m, i === SRC, 1)); grid.append(b); return b; });
-    function art(m, src, lit) { const [c, x] = mk(20, 20), w = lit ? C.gold : "#8a6b9c", hi = lit ? "#fff0b8" : "#a98cba"; for (const [a, b, f] of D) if (m & f) { const X = a > 0 ? 9 : a < 0 ? 0 : 9, Y = b > 0 ? 9 : b < 0 ? 0 : 9, W = a ? 11 : 3, H = b ? 11 : 3; R(x, X, Y, W, H, w); R(x, a ? X : X + 1, b ? Y : Y + 1, a ? W : 1, b ? H : 1, hi); }
-      if (src) { R(x, 5, 5, 10, 10, C.ink); R(x, 6, 6, 8, 8, C.hot); R(x, 8, 8, 1, 3, C.white); R(x, 11, 8, 1, 3, C.white); } else if ([1, 2, 4, 8].includes(m)) { if (lit) O(x, 10, 10, 8, 8, "rgba(255,214,114,.45)"); O(x, 10, 10, 6, 6, C.ink); O(x, 10, 10, 5, 5, lit ? C.butter : "#cdbbd6"); R(x, 8, 7, 2, 2, C.white); } const p = pic(c, 1, lit ? "lit" : "dim"); return p; }
+    function art(m, src, lit) { const [c, x] = mk(21, 21), w = lit ? C.gold : "#8a6b9c", hi = lit ? "#fff0b8" : "#b79fc9"; for (const [a, b, f] of D) if (m & f) { if (a) { R(x, a > 0 ? 9 : 0, 9, 12, 3, w); } else R(x, 9, b > 0 ? 9 : 0, 3, 12, w); } for (const [a, b, f] of D) if (m & f) { if (a) R(x, a > 0 ? 10 : 0, 10, 11, 1, hi); else R(x, 10, b > 0 ? 10 : 0, 1, 11, hi); }
+      const disc = (r, col) => { for (let y = -r; y <= r; y++) for (let q = -r; q <= r; q++) if (y * y + q * q <= r * r + r * .6) R(x, 10 + q, 10 + y, 1, 1, col); };
+      if (src) { R(x, 5, 5, 11, 11, C.ink); R(x, 6, 6, 9, 9, C.hot); R(x, 8, 8, 1, 5, C.white); R(x, 12, 8, 1, 5, C.white); } else if ([1, 2, 4, 8].includes(m)) { if (lit) disc(8, "rgba(255,214,114,.4)"); disc(6, C.ink); disc(5, lit ? C.butter : "#cdbbd6"); disc(2, lit ? C.white : "#e6dcec"); } return pic(c, 1, lit ? "lit" : "dim"); }
     function reach() { const s = new Set([SRC]), q = [SRC]; while (q.length) { const i = q.pop(), m = now(i); for (const [a, b, f, t] of D) { const X = i % N + a, Y = (i / N | 0) + b, j = X + Y * N; if (m & f && X >= 0 && X < N && Y >= 0 && Y < N && now(j) & t && !s.has(j)) { s.add(j); q.push(j); } } } return s; }
-    function draw() { const s = reach(); tiles.forEach((b, i) => { b.classList.toggle("on", s.has(i)); b.style.setProperty("--r", st.t[i] * 90 + "deg"); }); if (s.size === 25 && !over) { over = true; grid.classList.add("won"); setTimeout(api.win, 500); } }
+    function draw() { const s = reach(); tiles.forEach((b, i) => { b.classList.toggle("on", s.has(i)); b.style.setProperty("--r", st.t[i] * 90 + "deg"); }); if (s.size === NN && !over) { over = true; grid.classList.add("won"); setTimeout(api.win, 500); } }
     const fix = i => { while (now(i) !== st.m[i]) st.t[i]++; };
     api.hint = () => { if (over) return; const s = reach(), bad = st.m.map((_, i) => i).filter(i => now(i) !== st.m[i]), i = bad.find(i => s.has(i)) ?? bad[0]; if (i == null) return; fix(i); tiles[i].classList.add("tipd"); setTimeout(() => tiles[i].classList.remove("tipd"), 700); Sound.fx("good"); api.save(); draw(); };
     api.solve = () => { st.m.forEach((_, i) => fix(i)); draw(); };
-    box.append(grid); draw();
+    box.append(grid); api.fit = () => snap(grid, 7); draw();
+  } };
+
+/* ---- word magnets ---- */
+const MAGNETS = [ { t: "Things a cat does", c: "#ffd672", w: ["PURR", "NAP", "POUNCE", "KNEAD"] }, { t: "In your makeup bag", c: "#ff9ec4", w: ["BLUSH", "GLOSS", "LINER", "PRIMER"] },
+  { t: "Coffee orders", c: "#9fe3c5", w: ["LATTE", "MOCHA", "COLD BREW", "CORTADO"] }, { t: "Violin things", c: "#cbb4ff", w: ["BOW", "BRIDGE", "SCROLL", "STRINGS"] } ];
+GAMES.groups = { title: "Sort the magnets", who: "stormi", rule: "Find 4 words that go together. There are 4 groups.",
+  start(box, api) {
+    const st = api.state; if (!st.o) { st.o = MAGNETS.flatMap((m, i) => m.w.map((_, j) => i * 4 + j)); for (let i = 15; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[st.o[i], st.o[j]] = [st.o[j], st.o[i]]; } st.f = []; api.save(); }
+    let sel = [], over = false, busy = false; const top = el("div", "found"), grid = el("div", "mags"), word = n => MAGNETS[n >> 2].w[n & 3];
+    const go = btn("small on", "Check", () => check()), mix = btn("small", "Shuffle", () => { if (busy || over) return; for (let i = st.o.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[st.o[i], st.o[j]] = [st.o[j], st.o[i]]; } Sound.fx("tap"); api.save(); draw(); }), clear = btn("small", "Clear", () => { sel = []; Sound.fx("tap"); draw(); }), row = el("div", "row"); row.append(mix, clear, go);
+    function draw() { top.replaceChildren(...st.f.map(i => { const d = el("div", "group"); d.style.background = MAGNETS[i].c; d.append(el("b", "", MAGNETS[i].t), el("span", "", MAGNETS[i].w.join(", ").toLowerCase())); return d; })); grid.replaceChildren(...st.o.filter(n => !st.f.includes(n >> 2)).map(n => { const b = btn("mag" + (sel.includes(n) ? " on" : ""), word(n), () => { if (busy || over) return; if (sel.includes(n)) sel = sel.filter(q => q !== n); else if (sel.length < 4) sel.push(n); else return Sound.fx("no"); Sound.fx("tap"); draw(); }); b.setAttribute("aria-pressed", sel.includes(n)); return b; })); go.disabled = sel.length !== 4; }
+    function check() { if (busy || over || sel.length !== 4) return; const n = [0, 1, 2, 3].map(i => sel.filter(q => q >> 2 === i).length), best = n.indexOf(Math.max(...n)); if (n[best] === 4) { st.f.push(best); sel = []; Sound.fx("good"); if (st.f.length === 4) { over = true; } api.save(); draw(); if (over) setTimeout(api.win, 500); } else { Sound.fx("no"); busy = true; grid.classList.add("shake"); setTimeout(() => { busy = false; grid.classList.remove("shake"); }, 380); api.tell(n[best] === 3 ? "laura" : "stormi", n[best] === 3 ? "Ooh, so close! Only one is wrong." : "Not a group. Sunni guessed that too."); } }
+    api.hint = () => { if (over || busy) return; let i = [0, 1, 2, 3].filter(k => !st.f.includes(k)).sort((a, b) => sel.filter(q => q >> 2 === b).length - sel.filter(q => q >> 2 === a).length)[0]; const mine = sel.filter(q => q >> 2 === i); if (mine.length >= 3) { sel = [0, 1, 2, 3].map(k => i * 4 + k); return check(); } sel = mine.concat([0, 1, 2, 3].map(k => i * 4 + k).filter(k => !mine.includes(k))).slice(0, 3); api.tell("laura", "These three go together. One more!"); draw(); };
+    api.solve = () => { st.f = [0, 1, 2, 3]; over = true; draw(); api.win(); };
+    box.append(top, grid, row); draw();
   } };
