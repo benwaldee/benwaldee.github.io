@@ -8,40 +8,72 @@ const GIFTS = {
   movie: { when: "Movie time", wrap: 2, scene: "theater", opts: [{ id: "movie", icon: "movie", name: "Jumanji 2" }] },
   dinner: { when: "Dinner", wrap: 3, scene: "night", pick: true, opts: [
     { id: "radish", icon: "radish", name: "The Pickled Radish" },
-    { id: "cyds", icon: "cyds", name: "Cyd's" } ] }
+    { id: "cyds", icon: "cyds", name: "Cyd's" } ] },
+  late: { when: "Back at home", wrap: 4, scene: "cozy", pick: true, opts: [
+    { id: "slush", icon: "slush", name: "Movie night", list: ["A movie at home", "Sonic slushies"] },
+    { id: "cocoa", icon: "cocoa", name: "Reading night", list: ["Books", "Hot chocolate"] } ] }
 };
-const S = "sunni", T = "stormi", A = "laura";
+const S = "sunni", T = "laura", A = "stormi";
 const STEPS = [
-  { say: "bedroom", music: "day", lines: [[S, "Wake up wake up WAKE UP! It's your birthday!"], [T, "Good morning. I washed my paws for this. Please notice the paws."], [A, "It is so early."], [S, "Somebody planned you a whole day! It's all wrapped up in presents and we are GUARDING them."], [T, "Win a little game, and you get to pull the bow."], [A, "First one's a crossword. I'm in it. No big deal."]] },
+  /* morning */
+  { say: "bedroom", music: "day", lines: [[S, "Wake up wake up WAKE UP! Jordan! It's your birthday!"], [T, "Good morning. I washed my paws for this. Please notice the paws."], [A, "It is so early."], [S, "Ben planned you a whole day! But it's a SECRET and we are GUARDING it."], [T, "Win our little games, and you get to pull a bow. Every bow shows you the next part of the plan."], [A, "First one's a crossword. Every single clue is about you. Or us."]] },
   { game: "cross", scene: "bedroom" },
-  { say: "bedroom", music: "day", lines: [[S, "You did it! Present! PRESENT!"]] },
+  { say: "bedroom", music: "day", lines: [[T, "You did it! Now for the very first bow... where's the bow?"], [S, "I put it under a cup so it would be safe!"], [S, "Then I moved the cups. For fun."], [A, "Keep your eye on it. Sunni is quick."]] },
+  { game: "cups", scene: "bedroom" },
+  { say: "bedroom", music: "day", lines: [[S, "Aw, you found it! Okay. Bow time. BOW TIME!"]] },
   { gift: "morning" },
-  { say: "bedroom", music: "day", lines: { home: [[A, "Home. Where the laps are. Correct answer."], [S, "I will be helping with the sandwiches."]], cxt: [[T, "Coffee out. Very chic."], [S, "Bring me back one entire sandwich."]] }, from: "morning" },
+  { say: "bedroom", music: "day", lines: { home: [[A, "Home. Where the laps are. Correct answer."], [S, "I will be helping with the sandwiches."]], cxt: [[T, "Cold brew out on the town. Very chic."], [S, "Bring me back one entire sandwich."]] }, from: "morning" },
+  { wait: "morning" },
+  /* midday */
   { say: "meadow", music: "day", lines: [[T, "Fed and caffeinated! On to the middle of the day."], [S, "I made you a painting! Well, I found the paint. Then I mixed it. All of it."], [A, "Every tube. On purpose."]] },
   { game: "pour", scene: "meadow" },
-  { say: "meadow", music: "day", lines: [[T, "Beautiful. Now for your present... wait. Where's the bow?"], [A, "Sunni. What's in your mouth?"], [S, "Nuffing."], [T, "Win it back. Sunni can't resist a matching game."]] },
+  { say: "meadow", music: "day", lines: [[T, "Beautiful. Now for your next bow... wait."], [A, "Sunni. What's in your mouth?"], [S, "Nuffing."], [T, "Win it back. Sunni can't resist a matching game."]] },
   { game: "pairs", scene: "meadow" },
   { say: "meadow", music: "day", lines: [[S, "Ptoo! Okay, okay. One bow. Only a little bit chewed."]] },
   { gift: "midday" },
   { say: "museum", music: "day", lines: [[A, "Quiet. Dim. Lots of benches. A museum is just a nap with walls."], [S, "The rule is touch NOTHING. I've been told that so many times."]] },
-  { say: "rooftops", music: "evening", lines: [[T, "Ooh, look at that sky. Time for present number three."], [S, "I put the numbers in order for you! Then I sat on them."], [A, "It's sudoku now. A small one. Breathe."]] },
+  { wait: "midday" },
+  /* movie */
+  { say: "rooftops", music: "evening", lines: [[T, "Ooh, look at that sky. Time for the next part of the plan."], [S, "I put the numbers in order for you! Then I sat on them."], [A, "It's sudoku now. A small one. Breathe."]] },
   { game: "sudoku", scene: "rooftops" },
-  { say: "rooftops", music: "evening", lines: [[T, "So smart. Here it comes!"]] },
+  { say: "rooftops", music: "evening", lines: [[T, "So smart! One more test before the bow."], [A, "Do you speak cat?"], [S, "Repeat after us! MEOW!"]] },
+  { game: "simon", scene: "rooftops" },
+  { say: "rooftops", music: "evening", lines: [[A, "Your accent is terrible. I loved it."], [T, "Pull the bow!"]] },
   { gift: "movie" },
-  { say: "theater", music: "evening", lines: [[S, "A JUNGLE movie? I'm basically a tiger."], [A, "You're basically a throw pillow."], [T, "Save me the good seat. All of them are the good seat."]] },
+  { say: "theater", music: "evening", lines: [[S, "A JUNGLE movie? My old name was CHEETAH. I was born for this."], [A, "You were born for the couch."], [T, "Save me the good seat. All of them are the good seat."]] },
+  { wait: "movie" },
+  /* dinner */
   { say: "night", music: "evening", lines: [[T, "The stars are out, and somebody's tummy is rumbling."], [S, "It's mine. It's always mine."], [A, "There's a picture hiding in this next one. Handsome face. You'll see."]] },
   { game: "nono", scene: "night" },
-  { say: "night", music: "evening", lines: [[A, "Told you. Gorgeous."], [T, "Last present! This one's your choice, too."]] },
+  { say: "night", music: "evening", lines: [[A, "Told you. Gorgeous."], [S, "I got you some string lights! I only played with them a little."], [T, "They're in a knot. Turn the pieces until every bulb is lit."]] },
+  { game: "lights", scene: "night" },
+  { say: "night", music: "evening", lines: [[T, "So pretty! And you get to pick this next part."]] },
   { gift: "dinner" },
   { say: "night", music: "evening", lines: { radish: [[S, "The Pickled Radish! I don't know what a radish is and I want nine."], [T, "Excellent taste, as always."]], cyds: [[T, "Cyd's! Excellent taste, as always."], [S, "Dessert first. That's birthday law."]] }, from: "dinner" },
-  { say: "party", music: "day", lines: [[S, "That's every present! But WAIT."], [T, "There's cake. The candles are being a little difficult."], [A, "Light all nine and you get a wish."]] },
+  { wait: "dinner" },
+  /* home from dinner */
+  { say: "cozy", music: "evening", lines: [[S, "You're home! You're HOME! Did you bring me any?"], [A, "We were left alone with the drinks. Sunni happened to them."], [T, "Could you sort them out? I'd do it, but... paws."]] },
+  { game: "pour2", scene: "cozy" },
+  { say: "cozy", music: "evening", lines: [[T, "Perfect. Now, the very last bow."], [A, "I hid it inside a picture. Sunni will never find it there."], [S, "I found it four times."]] },
+  { game: "nono2", scene: "cozy" },
+  { say: "cozy", music: "evening", lines: [[S, "There it is! LAST BOW! Pull it, pull it!"]] },
+  { gift: "late" },
+  { say: "cozy", music: "evening", lines: { slush: [[S, "Slushies! I call the blue one."], [A, "A movie means sitting still. I approve."]], cocoa: [[T, "Hot chocolate and a good book. So cozy."], [A, "Finally. A lap that isn't going anywhere."]] }, from: "late" },
+  /* cake */
+  { say: "party", music: "day", lines: [[S, "That's the whole plan! But WAIT."], [T, "There's cake. The candles are being a little difficult."], [A, "Light all nine and you get a wish."]] },
   { game: "candles", scene: "party" },
-  { say: "party", music: "birthday", party: true, lines: [[S, "HAPPY BIRTHDAY!!!"], [T, "We hope today is as lovely as you are."], [A, "You're our favorite. Don't tell the others I said that."]] },
+  { say: "party", music: "birthday", party: true, lines: [[S, "HAPPY BIRTHDAY, JORDAN!!!"], [T, "We hope today was as lovely as you are."], [A, "You're our favorite. Don't tell the others I said that."]] },
   { end: true }
 ];
+const WAITS = { // the stopping points: she can close the app here and it stays put
+  morning: { scene: "bedroom", h: "Enjoy your morning!", ask: "Are you sure? Coffee, sandwiches AND reading?" },
+  midday: { scene: "museum", h: "Have fun at the museum!", ask: "Are you sure you've seen the museum?" },
+  movie: { scene: "theater", h: "Enjoy the movie!", ask: "Are you sure you've seen the movie?" },
+  dinner: { scene: "night", h: "Enjoy your dinner!", ask: "Are you sure you're home from dinner?", p: "Open this back up when you're home from dinner." }
+};
 
 /* ================= saving ================= */
-const TEST = /[?&#]test/.test(location.href), KEY = TEST ? "birthday-test" : "birthday-v1";
+const TEST = /[?&#]test/.test(location.href), KEY = TEST ? "birthday-test2" : "birthday-v2";
 let save; try { save = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} 
 if (!save || typeof save.step !== "number" || save.step >= STEPS.length) save = { step: 0, picks: {}, games: {}, sound: true };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
@@ -49,11 +81,13 @@ Sound.set(save.sound !== false);
 
 /* ================= stage (canvas) ================= */
 const $ = s => document.querySelector(s), app = $("#app"), cv = $("#stage"), g = cv.getContext("2d"), ui = $("#ui");
-const PX = 3; let W = 130, H = 281, G = 189, ground = 189, scene = "title", fade = 0, tick = 0, bits = [], gift = null, talking = null;
+/* iPhone home-screen apps report a height that is too short by the status bar, which left a flat strip at the bottom. Use the real screen height there. */
+function fit() { const full = navigator.standalone === true && innerHeight > innerWidth; document.documentElement.style.setProperty("--H", full ? Math.max(innerHeight, screen.height) + "px" : "100dvh"); } fit();
+const PX = 3; let W = 130, H = 281, G = 189, ground = 189, scene = "title", fade = 0, tick = 0, bits = [], gift = null, talking = null, napping = false;
 const cats = Object.keys(CATS).map((id, i) => ({ id, x: -30 - i * 34, tx: 0, dir: 1, mode: "sit", t: 60 + i * 70, hop: 0, dy: 0 }));
 const cat = id => cats.find(c => c.id === id);
 function size() { const r = app.getBoundingClientRect(); W = Math.ceil(r.width / PX); H = Math.ceil(r.height / PX); cv.width = W; cv.height = H; cv.style.width = W * PX + "px"; cv.style.height = H * PX + "px"; g.imageSmoothingEnabled = false; G = Math.round(H - Math.max(74, H * .32)); for (const k in sceneCache) delete sceneCache[k]; placeGround(); if (gift && !gift.opened) gift.y = Math.min(gift.y, gift.ty = G + 14); }
-function placeGround() { const p = $(".game"); ground = p ? Math.round((app.clientHeight - p.offsetHeight) / PX) - 1 : G; }
+function placeGround() { const p = $(".game"); ground = p ? Math.round((app.clientHeight - p.offsetHeight) / PX) - 1 : G; const w = $(".wait"); if (w) ground = Math.min(G, Math.round((w.offsetTop - 6) / PX)); }
 const slots = () => [W * .17, W * .5, W * .83];
 function gather(xs, dy) { cats.forEach((c, i) => { c.tx = xs[i]; c.ty = dy ? dy[i] : 0; c.mode = "walk"; c.stay = true; }); }
 function roam() { slots().forEach((x, i) => { const c = cats[i]; c.tx = x; c.ty = 0; c.mode = "walk"; c.stay = false; }); }
@@ -61,14 +95,15 @@ function cheer(ms = 1800) { cats.forEach(c => { c.mode = "cheer"; c.t = ms / 33;
 function confetti(n, x, y, up) { for (let i = 0; i < n; i++) bits.push({ x: x ?? Math.random() * W, y: y ?? -Math.random() * 60, vx: (Math.random() - .5) * (up ? 4 : 1), vy: up ? -Math.random() * 4 - 1 : .6 + Math.random(), c: [C.hot, C.butter, C.mint, C.lav, C.white, C.sky][i % 6], s: 1 + i % 2, l: 160 }); }
 function hearts(x, y) { bits.push({ x, y, vx: (Math.random() - .5) * .4, vy: -.5, c: "heart", l: 45 }); }
 function brain(c, i) {
-  if (c.mode === "walk") { const d = c.tx - c.x; if (Math.abs(d) < 1.2) { c.x = c.tx; c.mode = "sit"; c.t = 120 + Math.random() * 260; c.dir = c.x > W / 2 ? -1 : 1; } else { c.dir = d > 0 ? 1 : -1; c.x += c.dir * (Math.abs(d) > W * .6 ? 1.9 : c.id === "laura" ? .7 : c.id === "sunni" ? 1.35 : 1); } }
+  if (c.mode === "walk") { const d = c.tx - c.x; if (Math.abs(d) < 1.2) { c.x = c.tx; c.mode = napping ? "sleep" : "sit"; c.t = 120 + Math.random() * 260; c.dir = c.x > W / 2 ? -1 : 1; } else { c.dir = d > 0 ? 1 : -1; c.x += c.dir * (Math.abs(d) > W * .6 ? 1.9 : c.id === "stormi" ? .7 : c.id === "sunni" ? 1.35 : 1); } }
   c.dy += (((c.ty) || 0) - c.dy) * .12;
   if (c.hop > 0) c.hop--;
   if (c.mode === "cheer") { if (--c.t <= 0) { c.mode = "sit"; c.t = 150; } return; }
+  if (napping && c.mode === "sleep") return;
   if (c.stay || talking || c.mode === "walk") return;
   if (--c.t <= 0) { const r = Math.random();
     if (c.mode === "sleep") { c.mode = "sit"; c.t = 120; }
-    else if (r < (c.id === "laura" ? .6 : .2)) { c.mode = "sleep"; c.t = 300 + Math.random() * 300; }
+    else if (r < (c.id === "stormi" ? .6 : .2)) { c.mode = "sleep"; c.t = 300 + Math.random() * 300; }
     else if (r < .85) { const o = cats.filter(q => q !== c && (q.mode === "sit" || q.mode === "sleep")); if (o.length) { const q = o[Math.random() * o.length | 0], x = c.x; c.tx = q.x; q.tx = x; c.mode = q.mode = "walk"; } else c.t = 60; }
     else { c.hop = 14; c.t = 150; } }
 }
@@ -118,7 +153,7 @@ function say(lines, done) {
 function playGame(id, done) {
   clearUI(); const def = GAMES[id], panel = el("div", "game g-" + id), head = el("div", "g-head"), face = el("div", "g-face"), msg = el("p", "g-msg"), box = el("div", "g-box"); let won = false, mt;
   const tell = (who, t, ms) => { face.replaceChildren(pic(SPR[who].head, 2)); msg.textContent = t; clearTimeout(mt); if (ms) mt = setTimeout(() => tell(def.who, def.rule), ms); };
-  const api = { state: save.games[id] || (save.games[id] = {}), save: store, tell: (w, t) => tell(w, t, 4200), win() { if (won) return; won = true; clearTimeout(mt); hint.disabled = true; tell(["sunni", "stormi", "laura"][Math.random() * 3 | 0], "Yes!! You got it!"); Sound.fx("win"); cheer(2200); confetti(60); panel.classList.add("done"); setTimeout(() => { panel.classList.add("out"); setTimeout(() => { delete save.games[id]; clearUI(); placeGround(); done(); }, 380); }, id === "nono" ? 2600 : 1700); } };
+  const api = { state: save.games[id] || (save.games[id] = {}), save: store, tell: (w, t) => tell(w, t, 4200), win() { if (won) return; won = true; clearTimeout(mt); hint.disabled = true; tell(["sunni", "laura", "stormi"][Math.random() * 3 | 0], "Yes!! You got it!"); Sound.fx("win"); cheer(2200); confetti(60); panel.classList.add("done"); setTimeout(() => { panel.classList.add("out"); setTimeout(() => { delete save.games[id]; clearUI(); placeGround(); done(); }, 380); }, id.startsWith("nono") ? 2600 : 1700); } };
   const hint = btn("small hint", "Hint", () => { Sound.fx("tap"); api.hint(); }); const side = el("div", "g-side"); side.append(hint);
   if (TEST) side.append(btn("small", "Skip", () => { if (!won) api.solve(); }));
   const t = el("div", "g-text"); t.append(el("h2", "", def.title), msg); head.append(face, t, side); panel.append(head, box); ui.append(panel); tell(def.who, def.rule); def.start(box, api); placeGround(); roam(); Sound.music("puzzle"); if (window.ResizeObserver) new ResizeObserver(placeGround).observe(panel);
@@ -154,7 +189,7 @@ const plan = o => o.list.map((x, i) => i && !/^(Harvest|CxT)/.test(x) ? x[0].toL
 const reached = id => save.picks[id];
 function dayCard(final) {
   document.querySelectorAll(".veil.day").forEach(x => x.remove()); const v = el("div", "veil day"), s = el("div", "sheet"); s.append(el("p", "ribbon", "Your birthday")); const list = el("div", "stops");
-  for (const id in GIFTS) { const d = GIFTS[id], o = d.opts.find(o => o.id === reached(id)), can = o && d.pick, r = el(can ? "button" : "div", "stop"); if (can) r.type = "button"; if (o) r.append(pic(IC[o.icon], 2)); else { const [c, x] = mk(64, 56); drawPresent(x, 32, 54, d.wrap, 0, 0, 0); r.append(pic(c, 1)); } const t = el("div"); t.append(el("small", "", d.when), el("h3", "", o ? o.name : "Still wrapped")); if (o && o.list) t.append(el("p", "", plan(o))); r.append(t); if (can) { r.append(el("em", "", "Change")); r.addEventListener("click", () => { Sound.fx("tap"); s.replaceChildren(el("p", "ribbon", d.when)); choose(d, o.id, s, n => { save.picks[id] = n; store(); dayCard(final); }); }); } list.append(r); }
+  for (const id in GIFTS) { const d = GIFTS[id], o = d.opts.find(o => o.id === reached(id)), can = o && d.pick, r = el(can ? "button" : "div", "stop"); if (can) r.type = "button"; if (o) r.append(pic(IC[o.icon], 2)); else { const [c, x] = mk(64, 56); drawPresent(x, 32, 54, d.wrap, 0, 0, 0); r.append(pic(c, 1)); } const t = el("div"); t.append(el("small", "", d.when), el("h3", "", o ? o.name : "Still a secret")); if (o && o.list) t.append(el("p", "", plan(o))); r.append(t); if (can) { r.append(el("em", "", "Change")); r.addEventListener("click", () => { Sound.fx("tap"); s.replaceChildren(el("p", "ribbon", d.when)); choose(d, o.id, s, n => { save.picks[id] = n; store(); dayCard(final); }); }); } list.append(r); }
   s.append(list);
   if (final) { s.append(btn("big", "Send my picks", async e => { const text = "My birthday plans: " + Object.keys(GIFTS).map(id => { const d = GIFTS[id], o = d.opts.find(o => o.id === save.picks[id]); return d.when + ": " + o.name + (o.list ? " (" + plan(o) + ")" : ""); }).join(". ") + "."; const b = e.currentTarget; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); b.textContent = "Copied!"; } } catch (x) { if (x && x.name !== "AbortError") b.textContent = "Take a screenshot!"; } }));
     let sure = false; s.append(btn("link", "Play again from the start", e => { if (!sure) { sure = true; e.currentTarget.textContent = "Tap again to start over"; return; } save = { step: 0, picks: {}, games: {}, sound: save.sound }; store(); title(); })); }
@@ -162,24 +197,33 @@ function dayCard(final) {
   v.append(s); ui.append(v);
 }
 
+/* ================= stopping points ================= */
+function waitHere(id, done) {
+  const d = WAITS[id]; clearUI(); go(d.scene); placeGround(); napping = true; roam(); const s = el("div", "sheet wait"); ui.append(s);
+  const rest = () => { s.replaceChildren(el("h2", "", d.h), el("p", "", d.p || "The next part of the plan will be right here when you get back."), btn("big", "Continue", () => { Sound.fx("tap"); sure(); })); placeGround(); };
+  const sure = () => { const no = btn("small", "Not yet", () => { Sound.fx("tap"); rest(); }), yes = btn("big", "Yes!", () => { napping = false; Sound.fx("good"); clearUI(); done(); }), row = el("div", "yn"); row.append(no, yes); s.replaceChildren(el("h2", "", d.ask), row); placeGround(); cats.forEach(c => { if (c.mode === "sleep") { c.mode = "sit"; c.t = 90; c.hop = 14; } }); };
+  rest(); placeGround();
+}
+
 /* ================= flow ================= */
 function run() {
-  store(); const st = STEPS[save.step]; gift = null; const next = () => { save.step++; run(); };
+  store(); const st = STEPS[save.step]; gift = null; napping = false; const next = () => { save.step++; run(); };
   $("#bar").classList.remove("hide");
   if (st.say) { go(st.say); placeGround(); Sound.music(st.music); roam(); cats.forEach(c => c.stay = true); if (st.party) { cheer(3000); confetti(90); } say(Array.isArray(st.lines) ? st.lines : st.lines[save.picks[st.from]] || Object.values(st.lines)[0], next); }
   else if (st.game) { go(st.scene); playGame(st.game, next); }
+  else if (st.wait) { Sound.music(["movie", "dinner"].includes(st.wait) ? "evening" : "day"); waitHere(st.wait, next); }
   else if (st.gift) { const before = STEPS[save.step - 1]; go(before.say); placeGround(); Sound.music(before.music); openGift(st.gift, next); }
   else { clearUI(); go("party"); placeGround(); roam(); Sound.music("birthday"); dayCard(true); }
 }
 function title() {
-  clearUI(); gift = null; go("title"); placeGround(); $("#bar").classList.add("hide"); cats.forEach((c, i) => { c.x = -20 - i * 38; }); const xs = slots(); cats.forEach((c, i) => { c.tx = xs[2 - i]; c.ty = 0; c.mode = "walk"; c.stay = false; });
-  const t = el("div", "title"), h = el("h1"); h.append(el("span", "", "Happy"), el("span", "", "Birthday!")); const b = btn("big", save.step ? "Keep going" : "Start", () => { Sound.unlock(); Sound.fx("good"); run(); }); t.append(h, b); ui.append(t); Sound.music("day");
+  clearUI(); gift = null; napping = false; go("title"); placeGround(); $("#bar").classList.add("hide"); cats.forEach((c, i) => { c.x = -20 - i * 38; }); const xs = slots(); cats.forEach((c, i) => { c.tx = xs[2 - i]; c.ty = 0; c.mode = "walk"; c.stay = false; });
+  const t = el("div", "title"), h = el("h1"); h.append(el("span", "", "Happy"), el("span", "", "Birthday"), el("span", "", "Jordan!")); const b = btn("big", save.step ? "Keep going" : "Start", () => { Sound.unlock(); Sound.fx("good"); run(); }); t.append(h, b); ui.append(t); Sound.music("day");
 }
 const snd = $("#snd"), drawSnd = () => { snd.classList.toggle("off", save.sound === false); snd.setAttribute("aria-label", save.sound === false ? "Turn sound on" : "Turn sound off"); };
 snd.addEventListener("click", () => { save.sound = save.sound === false; Sound.set(save.sound); store(); drawSnd(); });
 $("#day").addEventListener("click", () => { const open = $(".veil.day"); if (STEPS[save.step].end) return; if (open) { open.remove(); return; } if ($(".veil") || (gift && gift.opened)) return; Sound.fx("tap"); dayCard(false); });
-drawSnd(); $("#day").append(pic((() => { const [c, x] = mk(66, 58); drawPresent(x, 33, 56, 0, 0, 0, 0); return c; })(), .5));
-addEventListener("resize", () => { size(); placeGround(); });
+drawSnd(); $("#day").append(pic(IC.bow, 1));
+addEventListener("resize", () => { fit(); size(); placeGround(); });
 size(); title(); requestAnimationFrame(loop);
 document.addEventListener("contextmenu", e => e.preventDefault());
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
