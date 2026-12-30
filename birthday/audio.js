@@ -50,6 +50,7 @@ const Sound = (() => {
       else if (name === "open") { noise(t, .35, .12, 2500); for (let i = 0; i < 12; i++) tone(700 * 2 ** ((i * 2 + (i % 3)) / 12), t + .15 + i * .055, .14, "square", .045); }
       else if (name === "flame") { tone(500, t, .12, "triangle", .16, null, 1100); noise(t, .08, .04, 4000); }
       else if (name === "blow") noise(t, .5, .25, 900);
+      else if (name === "purr") for (let i = 0; i < 14; i++) tone(CATS[a].voice / 9, t + i * .045, .035, "sawtooth", i % 2 ? .1 : .06);
       else if (name === "meow") { const v = CATS[a].voice, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(v * .85, t); o.frequency.linearRampToValueAtTime(v * 1.25, t + .1); o.frequency.linearRampToValueAtTime(v * .75, t + .38); f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2200, t + .14); f.frequency.linearRampToValueAtTime(800, t + .38); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .05); g.gain.linearRampToValueAtTime(0, t + .4); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + .42); }
     }
   };

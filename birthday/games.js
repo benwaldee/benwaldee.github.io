@@ -221,7 +221,7 @@ GAMES.lights = { title: "Fix the string lights", who: "sunni", rule: "Tap a piec
 
 /* ---- word magnets ---- */
 const MAGNETS = [ { t: "Things a cat does", c: "#ffd672", w: ["PURR", "NAP", "POUNCE", "KNEAD"] }, { t: "In your makeup bag", c: "#ff9ec4", w: ["BLUSH", "GLOSS", "LINER", "PRIMER"] },
-  { t: "Coffee orders", c: "#9fe3c5", w: ["LATTE", "MOCHA", "COLD BREW", "CORTADO"] }, { t: "Violin things", c: "#cbb4ff", w: ["BOW", "BRIDGE", "SCROLL", "STRINGS"] } ];
+  { t: "Coffee orders", c: "#9fe3c5", w: ["LATTE", "MOCHA", "COLD BREW", "CORTADO"] }, { t: "Plants", c: "#cbb4ff", w: ["FERN", "TULIP", "CACTUS", "POTHOS"] } ];
 GAMES.groups = { title: "Sort the magnets", who: "stormi", rule: "Find 4 words that go together. There are 4 groups.",
   start(box, api) {
     const st = api.state; if (!st.o) { st.o = MAGNETS.flatMap((m, i) => m.w.map((_, j) => i * 4 + j)); for (let i = 15; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[st.o[i], st.o[j]] = [st.o[j], st.o[i]]; } st.f = []; api.save(); }

@@ -38,7 +38,7 @@ const STEPS = [
   { say: "museum", music: "day", lines: { museum: [[A, "Quiet. Dim. Lots of benches. A museum is just a nap with walls."], [S, "The rule is touch NOTHING. I've been told that so many times."], [T, "If anyone asks, I belong in the art wing."]], shop: [[T, "Target, Ulta AND Sephora? I have never been prouder."], [S, "Get me something from Target! I don't need anything. That's the whole point."], [A, "No glitter. Sunni eats glitter."], [T, "One highlighter for me, please. For my paws."]] }, from: "midday" },
   { wait: "midday" },
   /* movie */
-  { say: "rooftops", music: "evening", lines: [[T, "Ooh, look at that sky. Time for the next part of the plan."], [S, "I put the numbers in order for you! Then I sat on them."], [A, "It's sudoku now. A small one. Breathe."]] },
+  { say: "rooftops", music: "evening", lines: [[T, "Ooh, look at that sky. Time for the next part of the plan."], [S, "I put the numbers in order for you! Then I sat on them."], [A, "I was never very good with numbers. That's your job. I can only count when I don't get enough treats."]] },
   { game: "sudoku", scene: "rooftops" },
   { say: "rooftops", music: "evening", lines: [[T, "So smart! One more test before the bow."], [A, "Do you speak cat?"], [S, "Repeat after us! MEOW!"]] },
   { game: "simon", scene: "rooftops" },
@@ -106,6 +106,7 @@ function brain(c, i) {
   if (c.mode === "walk") { const d = c.tx - c.x; if (Math.abs(d) < 1.2) { c.x = c.tx; c.mode = napping ? "sleep" : "sit"; c.t = 120 + Math.random() * 260; c.dir = c.x > W / 2 ? -1 : 1; } else { c.dir = d > 0 ? 1 : -1; c.x += c.dir * (Math.abs(d) > W * .6 ? 1.9 : c.id === "stormi" ? .7 : c.id === "sunni" ? 1.35 : 1); } }
   c.dy += (((c.ty) || 0) - c.dy) * .12;
   if (c.hop > 0) c.hop--;
+  if (c.mode === "pet") { if (--c.t <= 0) { c.mode = Math.abs(c.tx - c.x) > 1.2 ? "walk" : napping ? "sleep" : "sit"; c.t = 150; } return; }
   if (c.mode === "cheer") { if (--c.t <= 0) { c.mode = "sit"; c.t = 150; } return; }
   if (napping && c.mode === "sleep") return;
   if (c.stay || talking || c.mode === "walk") return;
@@ -118,6 +119,7 @@ function brain(c, i) {
 function drawCat(c, i) {
   const s = SPR[c.id]; let f; const n = tick + i * 37;
   if (c.mode === "walk") f = s.walk[(tick / 4 | 0) % 6]; else if (c.mode === "sleep") f = s.sleep[(n / 26 | 0) % 2]; else if (c.mode === "cheer") f = s.cheer[(n / 6 | 0) % 2];
+  else if (c.mode === "pet") f = c.id === "sunni" ? s.cheer[(n / 5 | 0) % 2] : c.id === "stormi" && c.pets < 2 ? s.blink : c.pets > 2 ? s.cheer[(n / 7 | 0) % 2] : s.happy;
   else if (talking && talking.id === c.id && talking.live) f = (tick / 4 | 0) % 2 ? s.talk : s.sit[0]; else if (n % 130 < 5) f = s.blink; else f = s.sit[[0, 0, 1, 2, 3, 0, 0, 0][(n / 9 | 0) % 8]];
   const hop = c.mode === "cheer" ? Math.abs(Math.sin(n / 4)) * 7 : c.hop > 0 ? Math.sin(c.hop / 14 * Math.PI) * 6 : 0, x = Math.round(c.x - CW / 2), base = Math.round(ground + c.dy) + 1;
   if (!$(".game")) R(g, x + 6, base - 2, 26, 2, "rgba(91,31,69,.18)");
@@ -143,8 +145,17 @@ function frame() {
 let last = 0; function loop(t) { requestAnimationFrame(loop); if (t - last < 30) return; last = t - last > 200 ? t : last + 33; if (t - last > 33) last = t; frame(); }
 function go(name) { if (scene !== name) { scene = name; fade = 1; } }
 
-/* petting: tap a cat any time the screen is free */
-cv.addEventListener("click", e => { if (gift) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / PX, y = (e.clientY - r.top) / PX; const c = cats.find(c => Math.abs(c.x - x) < 15 && y < ground + 4 && y > ground - 36); if (c) { if (c.mode === "sleep") { c.mode = "sit"; c.t = 200; } c.hop = 14; Sound.fx("meow", c.id); for (let i = 0; i < 3; i++) hearts(c.x + (i - 1) * 6, ground - 34); } });
+/* petting: tap or stroke a cat any time it is on screen, menu and wake-up screen included */
+function catAt(e) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / PX, y = (e.clientY - r.top) / PX; return y < ground + 6 && y > ground - 40 ? cats.filter(c => Math.abs(c.x - x) < 17).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] : null; }
+function pet(c, quiet) {
+  for (let i = 0; i < (quiet ? 1 : c.id === "laura" ? 6 : 4); i++) hearts(c.x + (Math.random() - .5) * 24, ground - 30 - Math.random() * 8);
+  c.pets = c.mode === "pet" ? (c.pets || 0) + 1 : 1; c.mode = "pet"; c.t = 48; if (quiet) return;
+  if (c.pets % 3 === 0) Sound.fx("purr", c.id); else Sound.fx("meow", c.id); if (c.id !== "stormi" || c.pets > 1) c.hop = 14; // Stormi plays it cool the first time
+}
+let stroke = null, strokeT = 0;
+cv.addEventListener("pointerdown", e => { if (gift) return; const c = catAt(e); if (c) { stroke = c; strokeT = tick; pet(c); } });
+cv.addEventListener("pointermove", e => { if (!stroke || gift) return; const c = catAt(e); if (c && tick - strokeT > 5) { strokeT = tick; if (c !== stroke) { stroke = c; pet(c); } else pet(c, true); } });
+for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { stroke = null; });
 
 /* ================= talking ================= */
 function clearUI() { ui.replaceChildren(); talking = null; }
@@ -229,7 +240,7 @@ function songAt(i) { const st = STEPS[i]; return st.music || (st.game ? "puzzle"
 function wake() {
   clearUI(); gift = null; napping = true; go("title"); placeGround(); $("#bar").classList.add("hide"); slots().forEach((x, i) => { const c = cats[i]; c.x = c.tx = x; c.ty = c.dy = 0; c.mode = "sleep"; c.stay = false; });
   const b = el("button", "wake"); b.type = "button"; b.append(el("span", "", "Tap to wake the cats")); ui.append(b); Sound.music(songAt(save.step));
-  b.addEventListener("click", () => { Sound.unlock(); napping = false; cats.forEach((c, i) => { c.mode = "sit"; c.t = 150 + i * 60; c.hop = 14; }); setTimeout(() => Sound.fx("meow", "sunni"), 60); title(true); });
+  b.addEventListener("click", e => { Sound.unlock(); const hit = e.clientX || e.clientY ? catAt(e) : null; napping = false; cats.forEach((c, i) => { c.mode = "sit"; c.t = 150 + i * 60; c.hop = 14; }); setTimeout(() => hit ? pet(hit) : Sound.fx("meow", "sunni"), 60); title(true); });
 }
 function title(awake) {
   clearUI(); gift = null; napping = false; go("title"); placeGround(); $("#bar").classList.add("hide"); if (!awake) { const xs = slots(); cats.forEach((c, i) => { c.x = -20 - i * 38; c.tx = xs[2 - i]; c.ty = 0; c.mode = "walk"; c.stay = false; }); }
