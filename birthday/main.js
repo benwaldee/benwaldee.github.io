@@ -223,16 +223,24 @@ function run() {
   else if (st.gift) { const before = STEPS[save.step - 1]; go(before.say); placeGround(); Sound.music(before.music); openGift(st.gift, next); }
   else { clearUI(); go("party"); placeGround(); roam(); Sound.music("birthday"); dayCard(true); }
 }
-function title() {
-  clearUI(); gift = null; napping = false; go("title"); placeGround(); $("#bar").classList.add("hide"); cats.forEach((c, i) => { c.x = -20 - i * 38; }); const xs = slots(); cats.forEach((c, i) => { c.tx = xs[2 - i]; c.ty = 0; c.mode = "walk"; c.stay = false; });
-  const t = el("div", "title"), h = el("h1"); h.append(el("span", "", "Happy"), el("span", "", "Birthday"), el("span", "", "Jordan!")); const b = btn("big", save.step ? "Keep going" : "Start", () => { Sound.unlock(); Sound.fx("good"); run(); }); t.append(h, b); ui.append(t); Sound.music("day");
+/* the song that belongs to a step, so the menu plays the same one the game carries on with */
+function songAt(i) { const st = STEPS[i]; return st.music || (st.game ? "puzzle" : st.end ? "birthday" : st.wait ? (["movie", "dinner"].includes(st.wait) ? "evening" : "day") : songAt(i - 1)); }
+/* phones stay silent until the first tap, so that tap comes before the menu and the music is already playing there */
+function wake() {
+  clearUI(); gift = null; napping = true; go("title"); placeGround(); $("#bar").classList.add("hide"); slots().forEach((x, i) => { const c = cats[i]; c.x = c.tx = x; c.ty = c.dy = 0; c.mode = "sleep"; c.stay = false; });
+  const b = el("button", "wake"); b.type = "button"; b.append(el("span", "", "Tap to wake the cats")); ui.append(b); Sound.music(songAt(save.step));
+  b.addEventListener("click", () => { Sound.unlock(); napping = false; cats.forEach((c, i) => { c.mode = "sit"; c.t = 150 + i * 60; c.hop = 14; }); setTimeout(() => Sound.fx("meow", "sunni"), 60); title(true); });
+}
+function title(awake) {
+  clearUI(); gift = null; napping = false; go("title"); placeGround(); $("#bar").classList.add("hide"); if (!awake) { const xs = slots(); cats.forEach((c, i) => { c.x = -20 - i * 38; c.tx = xs[2 - i]; c.ty = 0; c.mode = "walk"; c.stay = false; }); }
+  const t = el("div", "title"), h = el("h1"); h.append(el("span", "", "Happy"), el("span", "", "Birthday"), el("span", "", "Jordan!")); const b = btn("big", save.step ? "Keep going" : "Start", () => { Sound.unlock(); Sound.fx("good"); run(); }); t.append(h, b); ui.append(t); Sound.music(songAt(save.step));
 }
 const snd = $("#snd"), drawSnd = () => { snd.classList.toggle("off", save.sound === false); snd.setAttribute("aria-label", save.sound === false ? "Turn sound on" : "Turn sound off"); };
 snd.addEventListener("click", () => { save.sound = save.sound === false; Sound.set(save.sound); store(); drawSnd(); });
 $("#day").addEventListener("click", () => { const open = $(".veil.day"); if (STEPS[save.step].end) return; if (open) { open.remove(); return; } if ($(".veil") || (gift && gift.opened)) return; Sound.fx("tap"); dayCard(false); });
 drawSnd(); $("#day").append(pic(IC.bow, 1));
 addEventListener("resize", () => { fit(); size(); placeGround(); });
-size(); title(); requestAnimationFrame(loop);
+size(); save.sound === false ? title() : wake(); requestAnimationFrame(loop);
 document.addEventListener("contextmenu", e => e.preventDefault());
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}

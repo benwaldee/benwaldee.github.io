@@ -28,7 +28,7 @@ const Sound = (() => {
     }
   }
   const api = {
-    get on() { return on; },
+    get on() { return on; }, get ready() { return !!ac && ac.state === "running"; }, get playing() { return Object.keys(SONGS).find(k => SONGS[k] === song); },
     unlock() {
       if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} ac = new A(); out = ac.createGain(); out.gain.value = on ? .8 : 0; const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6500; out.connect(lp).connect(ac.destination); musicBus = ac.createGain(); musicBus.gain.value = .75; musicBus.connect(out); timer = setInterval(sched, 60); }
       if (ac.state !== "running" && !document.hidden) ac.resume().catch(() => {});
@@ -54,6 +54,6 @@ const Sound = (() => {
     }
   };
   document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-  for (const ev of ["pointerup", "touchend", "keydown"]) document.addEventListener(ev, () => api.unlock(), { capture: true, passive: true });
+  for (const ev of ["pointerup", "touchend", "click", "keydown"]) document.addEventListener(ev, () => api.unlock(), { capture: true, passive: true });
   return api;
 })();
